@@ -4,8 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 
 const NAV_LINKS = [
-  { href: '/jindan', label: '보장 진단' },
-  { href: '/pet', label: '펫보험' },
+  { href: '/pet', label: '펫보험 상담' },
   { href: '/blog', label: '블로그' },
   { href: '/about', label: '설계사 소개' },
 ]
@@ -35,10 +34,10 @@ export default function Header() {
 
         <div className="hidden md:flex items-center gap-2">
           <Link
-            href="/jindan"
+            href="/pet"
             className="bg-orange-brand text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-orange-hover transition-colors shadow-btn"
           >
-            무료 진단하기
+            펫보험 상담 신청
           </Link>
         </div>
 
@@ -72,11 +71,11 @@ export default function Header() {
             </Link>
           ))}
           <Link
-            href="/jindan"
+            href="/pet"
             className="mt-4 bg-orange-brand text-white text-center py-4 rounded-2xl font-bold text-[17px] shadow-cta"
             onClick={() => setMenuOpen(false)}
           >
-            무료 진단하기
+            펫보험 상담 신청하기
           </Link>
         </div>
       )}

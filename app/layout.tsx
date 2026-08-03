@@ -7,23 +7,23 @@ import { SITE_URL } from '@/lib/site-config'
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: '인슈픽 | 내 보험을 숫자로 진단하는 곳',
+    default: '인슈픽 | 펫보험 무료 상담',
     template: '%s | 인슈픽',
   },
-  description: '2010년의 1억과 지금의 1억은 다릅니다. 내 사망보장의 진짜 가치, 30초면 확인됩니다.',
-  keywords: ['보장가치 진단', '보험 진단', '사망보험금', '체증형 보험', '보험 상담', '실질가치'],
+  description: '강아지·고양이 펫보험, 건강할 때만 준비할 수 있습니다. 우리 아이에게 맞는 상품을 무료로 상담받아 보세요.',
+  keywords: ['펫보험', '강아지 보험', '고양이 보험', '반려동물 보험', '펫보험 비교', '펫보험 추천', '펫보험 상담'],
   openGraph: {
     type: 'website',
     locale: 'ko_KR',
     url: SITE_URL,
     siteName: '인슈픽',
-    title: '인슈픽 | 내 보험을 숫자로 진단하는 곳',
-    description: '내 사망보장의 진짜 가치, 30초면 확인됩니다.',
+    title: '인슈픽 | 펫보험 무료 상담',
+    description: '강아지·고양이 펫보험, 건강할 때만 준비할 수 있습니다. 무료로 상담받아 보세요.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: '인슈픽 | 내 보험을 숫자로 진단하는 곳',
-    description: '내 사망보장의 진짜 가치, 30초면 확인됩니다.',
+    title: '인슈픽 | 펫보험 무료 상담',
+    description: '강아지·고양이 펫보험, 건강할 때만 준비할 수 있습니다.',
   },
   robots: {
     index: true,
