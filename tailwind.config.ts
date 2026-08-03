@@ -20,10 +20,10 @@ const config: Config = {
           hover: '#C04E08',
           light: '#FFF0E8',
         },
-        surface: '#F5F8FF',
+        surface: '#F2EDE6',
         ink: '#0E1D35',
-        'ink-2': '#64748B',
-        border: '#E2E8F0',
+        'ink-2': '#6B7280',
+        border: '#DDD3C5',
       },
       fontFamily: {
         sans: [

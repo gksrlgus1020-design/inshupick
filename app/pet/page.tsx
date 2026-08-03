@@ -84,34 +84,30 @@ export default function PetPage() {
   return (
     <div className="min-h-screen" style={{ background: '#F7F4EF', fontFamily: "'Pretendard Variable', 'Apple SD Gothic Neo', sans-serif" }}>
 
-      {/* ── 히어로 ── */}
-      <section style={{ background: 'radial-gradient(120% 80% at 50% -10%, #ffffff 0%, #FFF5EE 55%, #FFE8D8 100%)' }}
-        className="px-5 pt-16 pb-14 text-center"
-      >
+      {/* ── 히어로 (다크 네이비) ── */}
+      <section className="bg-[#0E1D35] px-5 pt-16 pb-14 text-center">
         <div className="max-w-xl mx-auto">
-          {/* 상태 배지 */}
-          <span className="inline-flex items-center gap-1.5 bg-white border border-[#F0D6C4] text-orange-brand text-[13px] font-bold px-4 py-1.5 rounded-full mb-6 shadow-sm">
+          <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 text-white/80 text-[13px] font-bold px-4 py-1.5 rounded-full mb-6">
             <span className="w-2 h-2 rounded-full bg-orange-brand inline-block" />
             상담 신청 가능
           </span>
 
-          <h1 className="text-[28px] sm:text-[36px] font-extrabold text-[#1A1A1A] leading-tight mb-4 text-balance">
+          <h1 className="text-[28px] sm:text-[36px] font-extrabold text-white leading-tight mb-4 text-balance">
             우리 아이에게 맞는<br />펫보험, 찾아드립니다
           </h1>
-          <p className="text-[16px] text-[#5A6B82] leading-relaxed mb-8">
+          <p className="text-[16px] text-white/60 leading-relaxed mb-8">
             강아지·고양이 펫보험 무료 상담<br />
             강요 없이 정보만 드립니다
           </p>
 
-          {/* 신뢰 지표 */}
           <div className="flex items-center justify-center gap-6 flex-wrap mb-10">
             {[
-              { icon: '✓', text: '특정 보험사 소속 아님' },
-              { icon: '✓', text: '가입 강요 없음' },
-              { icon: '✓', text: '무료 상담' },
+              { text: '특정 보험사 소속 아님' },
+              { text: '가입 강요 없음' },
+              { text: '무료 상담' },
             ].map((t) => (
-              <span key={t.text} className="flex items-center gap-1.5 text-[13px] text-[#5A6B82] font-medium">
-                <span className="text-orange-brand font-bold">{t.icon}</span>
+              <span key={t.text} className="flex items-center gap-1.5 text-[13px] text-white/50 font-medium">
+                <span className="text-orange-brand font-bold">✓</span>
                 {t.text}
               </span>
             ))}

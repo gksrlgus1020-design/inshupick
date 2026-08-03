@@ -13,10 +13,10 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-border">
+    <header className="sticky top-0 z-50 bg-ink/95 backdrop-blur-sm border-b border-white/10">
       <div className="max-w-6xl mx-auto px-6 flex items-center justify-between h-[68px]">
 
-        <Link href="/" className="font-extrabold text-2xl tracking-tight text-ink">
+        <Link href="/" className="font-extrabold text-2xl tracking-tight text-white">
           인슈<span className="text-orange-brand">픽</span>
         </Link>
 
@@ -25,24 +25,24 @@ export default function Header() {
             <Link
               key={l.href}
               href={l.href}
-              className="text-[15px] text-ink-2 font-medium hover:text-ink transition-colors"
+              className="text-[15px] text-white/60 font-medium hover:text-white transition-colors"
             >
               {l.label}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center gap-2">
+        <div className="hidden md:flex items-center">
           <Link
             href="/pet"
-            className="bg-orange-brand text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-orange-hover transition-colors shadow-btn"
+            className="bg-orange-brand text-white px-5 py-2.5 rounded-full text-sm font-bold hover:bg-orange-hover transition-all shadow-cta"
           >
             펫보험 상담 신청
           </Link>
         </div>
 
         <button
-          className="md:hidden p-2 text-ink-2 rounded-lg hover:bg-surface transition-colors"
+          className="md:hidden p-2 text-white/70 rounded-lg hover:text-white transition-colors"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="메뉴"
         >
@@ -59,12 +59,12 @@ export default function Header() {
       </div>
 
       {menuOpen && (
-        <div className="md:hidden bg-white border-t border-border px-6 py-5 flex flex-col gap-1">
+        <div className="md:hidden bg-ink border-t border-white/10 px-6 py-5 flex flex-col gap-1">
           {NAV_LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              className="text-[17px] text-ink font-medium py-3 border-b border-border last:border-0"
+              className="text-[17px] text-white/70 font-medium py-3 border-b border-white/10 last:border-0 hover:text-white transition-colors"
               onClick={() => setMenuOpen(false)}
             >
               {l.label}
@@ -72,7 +72,7 @@ export default function Header() {
           ))}
           <Link
             href="/pet"
-            className="mt-4 bg-orange-brand text-white text-center py-4 rounded-2xl font-bold text-[17px] shadow-cta"
+            className="mt-4 bg-orange-brand text-white text-center py-4 rounded-full font-bold text-[17px] shadow-cta"
             onClick={() => setMenuOpen(false)}
           >
             펫보험 상담 신청하기
