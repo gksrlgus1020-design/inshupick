@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="640" height="640">
+  <rect width="640" height="640" rx="80" fill="#130D09"/>
+  <!-- 발바닥 메인 -->
+  <ellipse cx="320" cy="400" rx="140" ry="115" fill="#D97234"/>
+  <!-- 발가락 4개 -->
+  <ellipse cx="160" cy="270" rx="65" ry="82" fill="#D97234"/>
+  <ellipse cx="255" cy="210" rx="65" ry="82" fill="#D97234"/>
+  <ellipse cx="385" cy="210" rx="65" ry="82" fill="#D97234"/>
+  <ellipse cx="480" cy="270" rx="65" ry="82" fill="#D97234"/>
+</svg>

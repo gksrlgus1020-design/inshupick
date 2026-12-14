@@ -5,30 +5,16 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 270 60% 8%;
-    --primary: 263 73% 58%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 263 100% 97%;
-    --secondary-foreground: 270 60% 8%;
-    --muted: 263 20% 96%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 263 20% 92%;
-    --accent-foreground: 270 60% 8%;
-    --ring: 263 73% 58%;
-    --input: 220 20% 88%;
-    --radius: 0.5rem;
-    --ring-offset-background: 0 0% 100%;
-  }
-
   html {
     scroll-behavior: smooth;
   }
 
   body {
-    @apply text-[#0E1D35] antialiased;
+    @apply text-ink-900 antialiased bg-ink;
     font-family: 'Pretendard Variable', 'Apple SD Gothic Neo', '맑은 고딕', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    letter-spacing: -0.01em;
   }
 }
 

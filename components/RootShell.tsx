@@ -4,8 +4,10 @@ import { usePathname } from 'next/navigation'
 import Header from './Header'
 import Footer from './Footer'
 import FloatingButtons from './FloatingButtons'
+import MobileBottomBar from './MobileBottomBar'
 
-const BARE_ROUTES = ['/pet']
+// 헤더·푸터 없이 그 자체로 완결되는 광고 랜딩
+const BARE_ROUTES = ['/consult']
 
 export default function RootShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -19,6 +21,7 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
       <main>{children}</main>
       <Footer />
       <FloatingButtons />
+      <MobileBottomBar />
     </>
   )
 }

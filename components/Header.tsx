@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 
 const NAV_LINKS = [
-  { href: '/pet', label: '펫보험 상담' },
+  { href: '/#products', label: '취급 상품' },
   { href: '/blog', label: '블로그' },
   { href: '/about', label: '설계사 소개' },
 ]
@@ -13,11 +13,11 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-50 bg-ink/95 backdrop-blur-sm border-b border-white/10">
-      <div className="max-w-6xl mx-auto px-6 flex items-center justify-between h-[68px]">
+    <header className="sticky top-0 z-50 bg-ink border-b border-white/10">
+      <div className="max-w-container mx-auto px-5 md:px-6 flex items-center justify-between h-[68px]">
 
-        <Link href="/" className="font-extrabold text-2xl tracking-tight text-white">
-          인슈<span className="text-orange-brand">픽</span>
+        <Link href="/" className="font-bold text-2xl tracking-tight text-white">
+          인슈<span className="text-primary">픽</span>
         </Link>
 
         <nav className="hidden md:flex items-center gap-10">
@@ -25,7 +25,7 @@ export default function Header() {
             <Link
               key={l.href}
               href={l.href}
-              className="text-[15px] text-white/60 font-medium hover:text-white transition-colors"
+              className="text-[15px] text-white/60 font-medium tracking-[-0.01em] hover:text-white transition-colors"
             >
               {l.label}
             </Link>
@@ -34,10 +34,10 @@ export default function Header() {
 
         <div className="hidden md:flex items-center">
           <Link
-            href="/pet"
-            className="bg-orange-brand text-white px-5 py-2.5 rounded-full text-sm font-bold hover:bg-orange-hover transition-all shadow-cta"
+            href="/consult"
+            className="inline-flex items-center justify-center bg-primary text-white px-5 h-10 rounded-[10px] text-sm font-semibold hover:bg-primary-hover transition-colors"
           >
-            펫보험 상담 신청
+            무료 상담 신청
           </Link>
         </div>
 
@@ -59,23 +59,23 @@ export default function Header() {
       </div>
 
       {menuOpen && (
-        <div className="md:hidden bg-ink border-t border-white/10 px-6 py-5 flex flex-col gap-1">
+        <div className="md:hidden bg-ink border-t border-white/10 px-5 py-5 flex flex-col gap-1">
           {NAV_LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              className="text-[17px] text-white/70 font-medium py-3 border-b border-white/10 last:border-0 hover:text-white transition-colors"
+              className="text-[17px] text-white/70 font-medium tracking-[-0.01em] py-3 border-b border-white/10 last:border-0 hover:text-white transition-colors"
               onClick={() => setMenuOpen(false)}
             >
               {l.label}
             </Link>
           ))}
           <Link
-            href="/pet"
-            className="mt-4 bg-orange-brand text-white text-center py-4 rounded-full font-bold text-[17px] shadow-cta"
+            href="/consult"
+            className="mt-4 flex items-center justify-center bg-primary text-white py-3.5 rounded-[10px] font-semibold text-[17px] hover:bg-primary-hover transition-colors"
             onClick={() => setMenuOpen(false)}
           >
-            펫보험 상담 신청하기
+            무료 상담 신청
           </Link>
         </div>
       )}
