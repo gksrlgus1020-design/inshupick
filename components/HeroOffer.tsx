@@ -4,6 +4,7 @@ import LeadForm from '@/components/LeadForm'
 import ContactProcess from '@/components/ContactProcess'
 import ComplianceBadge from '@/components/ComplianceBadge'
 import CompareExample from '@/components/CompareExample'
+import HeroProducts from '@/components/HeroProducts'
 import { AGENT } from '@/lib/site-config'
 import { HERO_OFFER, HERO_LINES, conditionLine, heroNotices } from '@/lib/hero-offer'
 import RotatingHeadline from '@/components/RotatingHeadline'
@@ -35,7 +36,7 @@ export default function HeroOffer() {
       }}
     >
       <div className="max-w-container mx-auto">
-        <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start gap-8 lg:gap-12">
+        <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[auto_1fr] lg:items-start gap-8 lg:gap-12">
           {/* ── 제목 (모바일 1번) ── */}
           <div className="order-1 lg:col-start-1 lg:row-start-1">
             <span className="inline-flex items-center gap-2 bg-white/10 border border-white/15 text-white/70 text-[13px] font-semibold px-4 py-2 rounded-full mb-5">
@@ -126,6 +127,9 @@ export default function HeroOffer() {
           <div className="order-3 lg:col-start-1 lg:row-start-2 space-y-5">
             <CompareExample />
             <ContactProcess variant="compact" tone="dark" productSlug="pension-tax-free" />
+            <div className="pt-3">
+              <HeroProducts />
+            </div>
             <div>
               <ComplianceBadge />
             </div>

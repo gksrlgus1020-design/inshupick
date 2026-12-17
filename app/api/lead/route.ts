@@ -94,7 +94,8 @@ export async function POST(req: NextRequest) {
 
     // 희망 사망보험금은 직접 입력도 받으므로 길이만 자른다
     const benefitClean = clip(death_benefit, 30)
-    const premiumClean = pick(premium_band, ALLOWED_PREMIUM)
+    // 월 납입액은 직접 입력도 받으므로, 보기에 없으면 길이만 자른다
+    const premiumClean = pick(premium_band, ALLOWED_PREMIUM) ?? clip(premium_band, 20)
     const payYearsClean = pick(pay_years, ALLOWED_PAY_YEARS)
     const startAgeClean = pick(start_age, ALLOWED_START_AGE)
 

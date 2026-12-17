@@ -121,56 +121,60 @@ export default function HomePage() {
       </section>
       )}
 
-      {/* ── 취급 상품 ── */}
-      <section id="products" className="bg-surface py-16 md:py-24 px-5 md:px-6 scroll-mt-20">
-        <div className="max-w-container mx-auto">
-          <FadeIn>
-            <p className="text-[13px] font-bold text-primary uppercase mb-3">PRODUCTS</p>
-            <h2 className="text-[26px] lg:text-[36px] font-bold text-ink-900 tracking-[-0.025em] mb-3">
-              목적에 따라 나눠 봤습니다
-            </h2>
-            <p className="text-[15px] text-ink-700 leading-[1.75] tracking-[-0.01em] mb-10 max-w-[520px]">
-              같은 보험이라도 무엇을 준비하려는지에 따라 맞는 상품이 달라집니다.
-            </p>
-          </FadeIn>
+      {/* ── 취급 상품 ──
+          히어로가 켜져 있으면 히어로 왼쪽 아래(HeroProducts)에서 보여 줍니다.
+          두 곳에 같은 내용을 두지 않으려고 여기서는 히어로가 꺼졌을 때만 그립니다. */}
+      {!heroOfferReady() && (
+        <section id="products" className="bg-surface py-16 md:py-24 px-5 md:px-6 scroll-mt-20">
+          <div className="max-w-container mx-auto">
+            <FadeIn>
+              <p className="text-[13px] font-bold text-primary uppercase mb-3">PRODUCTS</p>
+              <h2 className="text-[26px] lg:text-[36px] font-bold text-ink-900 tracking-[-0.025em] mb-3">
+                목적에 따라 나눠 봤습니다
+              </h2>
+              <p className="text-[15px] text-ink-700 leading-[1.75] tracking-[-0.01em] mb-10 max-w-[520px]">
+                같은 보험이라도 무엇을 준비하려는지에 따라 맞는 상품이 달라집니다.
+              </p>
+            </FadeIn>
 
-          <div className="space-y-10">
-            {PRODUCT_GROUPS.map((g, gi) => {
-              const items = productsByGroup(g.group)
-              return (
-                <FadeIn key={g.group} delay={gi * 80}>
-                  <div>
-                    <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-4 mb-4">
-                      <h3 className="text-[19px] font-bold text-ink-900 tracking-[-0.025em]">{g.group}</h3>
-                      <p className="text-[13.5px] text-ink-500 tracking-[-0.01em]">{g.desc}</p>
-                    </div>
+            <div className="space-y-10">
+              {PRODUCT_GROUPS.map((g, gi) => {
+                const items = productsByGroup(g.group)
+                return (
+                  <FadeIn key={g.group} delay={gi * 80}>
+                    <div>
+                      <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-4 mb-4">
+                        <h3 className="text-[19px] font-bold text-ink-900 tracking-[-0.025em]">{g.group}</h3>
+                        <p className="text-[13.5px] text-ink-500 tracking-[-0.01em]">{g.desc}</p>
+                      </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {items.map((p) => (
-                        <Link
-                          key={p.slug}
-                          href={`/products/${p.slug}`}
-                          className="group block bg-white border border-border rounded-2xl p-6 shadow-card hover:-translate-y-1 hover:border-primary/30 transition-all duration-200"
-                        >
-                          <div className="flex items-start justify-between gap-4">
-                            <h4 className="text-[18px] font-semibold text-ink-900 tracking-[-0.025em] group-hover:text-primary transition-colors">
-                              {p.name}
-                            </h4>
-                            <ArrowRight className="w-4 h-4 text-ink-400 group-hover:text-primary group-hover:translate-x-0.5 transition-all flex-shrink-0 mt-1" />
-                          </div>
-                          <p className="text-[14.5px] text-ink-700 leading-[1.75] tracking-[-0.01em] mt-2.5">
-                            {p.tagline}
-                          </p>
-                        </Link>
-                      ))}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {items.map((p) => (
+                          <Link
+                            key={p.slug}
+                            href={`/products/${p.slug}`}
+                            className="group block bg-white border border-border rounded-2xl p-6 shadow-card hover:-translate-y-1 hover:border-primary/30 transition-all duration-200"
+                          >
+                            <div className="flex items-start justify-between gap-4">
+                              <h4 className="text-[18px] font-semibold text-ink-900 tracking-[-0.025em] group-hover:text-primary transition-colors">
+                                {p.name}
+                              </h4>
+                              <ArrowRight className="w-4 h-4 text-ink-400 group-hover:text-primary group-hover:translate-x-0.5 transition-all flex-shrink-0 mt-1" />
+                            </div>
+                            <p className="text-[14.5px] text-ink-700 leading-[1.75] tracking-[-0.01em] mt-2.5">
+                              {p.tagline}
+                            </p>
+                          </Link>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                </FadeIn>
-              )
-            })}
+                  </FadeIn>
+                )
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ── 왜 지금인가 ── */}
       <section className="bg-surface-alt py-16 md:py-24 px-5 md:px-6">

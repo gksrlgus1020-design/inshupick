@@ -19,7 +19,11 @@ export function validBirthYear(v: string): boolean {
   return n >= BIRTH_YEAR_MIN && n <= birthYearMax()
 }
 
-export const PREMIUMS = ['30만원', '50만원', '100만원', '150만원', '200만원', '상담 시 결정'] as const
+/** 마지막 항목은 직접 입력칸을 엽니다. 최소 금액은 PREMIUM_MIN_TEXT 참고. */
+export const PREMIUM_CUSTOM = '직접 입력'
+export const PREMIUMS = ['30만원', '50만원', '100만원', '150만원', '200만원', PREMIUM_CUSTOM] as const
+/** 상품 최소 보험료. 바뀌면 이 한 줄만 고치세요. */
+export const PREMIUM_MIN_TEXT = '최소 10만원부터 넣으실 수 있습니다'
 
 export const PAY_YEARS = ['5년', '7년', '10년', '12년', '15년', '20년'] as const
 

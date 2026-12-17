@@ -7,7 +7,7 @@ import { PRODUCTS } from '@/lib/products'
 import ConsentFields from './ConsentFields'
 import ContactProcess from './ContactProcess'
 import {
-  GENDERS, PREMIUMS, PAY_YEARS, START_AGES, DEFAULTS,
+  GENDERS, PREMIUMS, PREMIUM_CUSTOM, PREMIUM_MIN_TEXT, PAY_YEARS, START_AGES, DEFAULTS,
   birthYearMax, BIRTH_YEAR_MIN, validBirthYear,
   DEATH_BENEFITS, DEATH_BENEFIT_CUSTOM, validBirthDate, toBirthDate,
 } from '@/lib/lead-conditions'
@@ -74,6 +74,7 @@ export default function LeadForm({
   const [gender, setGender] = useState('')
   const [birthYear, setBirthYear] = useState('')
   const [premium, setPremium] = useState<string>(DEFAULTS.premium)
+  const [premiumCustom, setPremiumCustom] = useState('')
   const [payYears, setPayYears] = useState<string>(DEFAULTS.payYears)
   const [startAge, setStartAge] = useState<string>(DEFAULTS.startAge)
 
@@ -93,6 +94,7 @@ export default function LeadForm({
 
   /** 화면에 적힌 그대로의 희망 사망보험금 */
   const benefitValue = benefit === DEATH_BENEFIT_CUSTOM ? benefitCustom.trim() : benefit
+  const premiumValue = premium === PREMIUM_CUSTOM ? premiumCustom.trim() : premium
 
   const [submitting, setSubmitting] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -128,6 +130,7 @@ export default function LeadForm({
       if (!gender) next.gender = '성별을 골라 주세요.'
       if (!validBirthYear(birthYear))
         next.birthYear = `태어난 해를 네 자리로 적어 주세요. (${BIRTH_YEAR_MIN}~${birthYearMax()})`
+      if (!premiumValue) next.premium = `매달 내실 금액을 적어 주세요. ${PREMIUM_MIN_TEXT}`
     }
     if (lifeOn) {
       if (!gender) next.gender = '성별을 골라 주세요.'
@@ -162,7 +165,7 @@ export default function LeadForm({
             ? {
                 gender,
                 birth_year: birthYear,
-                premium_band: premium,
+                premium_band: premiumValue,
                 pay_years: payYears,
                 start_age: startAge,
               }
@@ -194,7 +197,7 @@ export default function LeadForm({
           // 1단계에서 이미 받은 항목은 2단계에서 다시 묻지 않습니다.
           conditions: conditionsOn || lifeOn,
           summary: conditionsOn
-            ? [gender, `${birthYear}년생`, `월 ${premium}`, `${payYears}납`, `${startAge} 개시`].join(
+            ? [gender, `${birthYear}년생`, `월 ${premiumValue}`, `${payYears}납`, `${startAge} 개시`].join(
                 ' · ',
               )
             : lifeOn
@@ -246,14 +249,30 @@ export default function LeadForm({
               </span>
             </Row>
 
-            <Row label="매달 내실 금액">
+            <Row id="field-premium" label="매달 내실 금액" error={errors.premium}>
               <div className="grid grid-cols-3 gap-1.5">
                 {PREMIUMS.map((v) => (
-                  <Pill key={v} on={premium === v} onClick={() => setPremium(v)}>
+                  <Pill
+                    key={v}
+                    on={premium === v}
+                    onClick={() => { setPremium(v); clearError('premium') }}
+                  >
                     {v}
                   </Pill>
                 ))}
               </div>
+              {premium === PREMIUM_CUSTOM && (
+                <input
+                  value={premiumCustom}
+                  onChange={(e) => { setPremiumCustom(e.target.value); clearError('premium') }}
+                  maxLength={20}
+                  placeholder="예) 80만원"
+                  aria-label="매달 내실 금액 직접 입력"
+                  aria-invalid={Boolean(errors.premium)}
+                  className={`${input(errors.premium)} mt-2`}
+                />
+              )}
+              <p className="text-[12px] text-ink-500 tracking-[-0.01em] mt-2">{PREMIUM_MIN_TEXT}</p>
             </Row>
 
             <Row label="몇 년 동안">
@@ -280,7 +299,7 @@ export default function LeadForm({
             <b className="font-semibold text-ink-900">
               {[gender || '성별', birthYear ? `${birthYear}년생` : '태어난 해'].join(' · ')}
             </b>
-            {` · 매달 ${premium}씩 ${payYears} · ${startAge}부터`}
+            {` · 매달 ${premiumValue || '내실 금액'}씩 ${payYears} · ${startAge}부터`}
           </p>
           <p className="text-[12px] text-ink-500 leading-[1.7] tracking-[-0.01em] mt-1.5 px-1">
             금액은 화면에서 계산하지 않습니다. 넣으신 조건으로 설계사가 직접 뽑아 보내드립니다.
