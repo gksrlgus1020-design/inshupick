@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
 import { PRODUCTS } from '@/lib/products'
+import ConsentFields from './ConsentFields'
 
 type Contact = '문자' | '카카오톡' | '전화' | null
 
@@ -41,7 +41,8 @@ export default function LeadForm({ defaultProduct }: { defaultProduct?: string }
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [memo, setMemo] = useState('')
-  const [agreed, setAgreed] = useState(false)
+  const [agreed, setAgreed] = useState(false)       // 필수 동의
+  const [marketing, setMarketing] = useState(false) // 선택 동의 (마케팅 수신)
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
@@ -65,7 +66,7 @@ export default function LeadForm({ defaultProduct }: { defaultProduct?: string }
     if (!contact) return setErrorMsg('연락 방법을 선택해주세요.')
     if (!name.trim()) return setErrorMsg('이름을 입력해주세요.')
     if (phone.replace(/\D/g, '').length < 10) return setErrorMsg('연락처를 확인해주세요.')
-    if (!agreed) return setErrorMsg('개인정보 수집·이용에 동의해주세요.')
+    if (!agreed) return setErrorMsg('개인정보 수집·이용에 동의해주세요. (필수)')
 
     setSubmitting(true)
     try {
@@ -81,6 +82,8 @@ export default function LeadForm({ defaultProduct }: { defaultProduct?: string }
           budget_band: budget || null,
           contact_method: contact,
           message: memo.trim() || null,
+          consent_privacy: true,          // 여기 오면 필수 동의를 한 것
+          consent_marketing: marketing,
           ...utms,
         }),
       })
@@ -220,24 +223,18 @@ export default function LeadForm({ defaultProduct }: { defaultProduct?: string }
           placeholder="지금 들고 있는 보험이 있는데 이게 맞는지 궁금합니다"
           className="w-full px-4 py-3 rounded-[10px] border border-border bg-surface text-[16px] text-ink-900 placeholder:text-ink-400 focus:border-primary focus:outline-none transition-colors resize-none"
         />
-      </label>
-
-      {/* 동의 */}
-      <label className="flex items-start gap-3 mb-5 cursor-pointer">
-        <input
-          type="checkbox"
-          checked={agreed}
-          onChange={(e) => setAgreed(e.target.checked)}
-          className="mt-1 w-[18px] h-[18px] accent-primary flex-shrink-0"
-        />
-        <span className="text-[13px] text-ink-700 leading-[1.65] tracking-[-0.01em]">
-          상담 진행을 위한 개인정보(이름·연락처) 수집·이용에 동의합니다. 상담 목적 외에는 쓰지 않으며,
-          상담이 끝나면 파기합니다.{' '}
-          <Link href="/privacy" className="text-primary underline underline-offset-2">
-            자세히
-          </Link>
+        <span className="block text-[12.5px] text-ink-500 leading-[1.7] tracking-[-0.01em] mt-2">
+          병력 등 건강 정보는 적지 말아 주세요. 필요한 경우 상담 중에 안내드립니다.
         </span>
       </label>
+
+      {/* 동의 — 필수와 선택을 분리해서 받습니다 (ConsentFields) */}
+      <ConsentFields
+        privacyAgreed={agreed}
+        onPrivacyChange={setAgreed}
+        marketingAgreed={marketing}
+        onMarketingChange={setMarketing}
+      />
 
       {errorMsg && <p className="text-[14px] text-primary font-medium mb-4">{errorMsg}</p>}
 

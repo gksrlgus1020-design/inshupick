@@ -26,14 +26,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const p = getProduct(slug)
-  if (!p) return { title: '상품을 찾을 수 없습니다 | 인슈픽' }
+  if (!p) return { title: '상품을 찾을 수 없습니다' }
 
   return {
-    title: `${p.name} | 인슈픽`,
+    title: p.name,
     description: p.meta,
     alternates: { canonical: `/products/${p.slug}` },
     openGraph: {
-      title: `${p.name} | 인슈픽`,
+      title: p.name,
       description: p.meta,
       url: `${SITE_URL}/products/${p.slug}`,
     },

@@ -6,7 +6,7 @@ import { AGENT } from '@/lib/site-config'
 import { COMMON_RISKS, getProduct } from '@/lib/products'
 
 export const metadata: Metadata = {
-  title: '무료 상담 신청 | 인슈픽',
+  title: '무료 상담 신청',
   description: '연금·상속 보험 무료 상담. 가입 강요 없이 정보만 드립니다.',
   robots: { index: false },
   openGraph: { url: '/consult' },

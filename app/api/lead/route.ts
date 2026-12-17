@@ -27,6 +27,7 @@ export async function POST(req: NextRequest) {
     const {
       name, phone, product, goal, age_band, budget_band,
       contact_method, message,
+      consent_marketing,
       utm_source, utm_medium, utm_campaign, utm_content,
     } = body
 
@@ -64,6 +65,10 @@ export async function POST(req: NextRequest) {
       .filter(Boolean)
       .join(' | ')
 
+    // 동의 시각은 서버 시계로 찍는다. 브라우저가 보낸 시각은 믿지 않는다.
+    const now = new Date().toISOString()
+    const marketingOk = consent_marketing === true
+
     const baseRow = {
       name: nameClean,
       phone: phoneRaw,
@@ -73,10 +78,21 @@ export async function POST(req: NextRequest) {
       status: '신규',
     }
 
+    // 동의 컬럼은 마이그레이션 002 이후에만 존재한다.
+    // 아직 적용되지 않은 환경에서는 아래 전체 insert 가 실패하고
+    // baseRow 로 재시도되므로, 접수 자체는 막히지 않는다.
+    const consentRow = {
+      consent_privacy: true,          // 폼이 필수 동의 없이는 전송하지 않는다
+      consent_privacy_at: now,
+      consent_marketing: marketingOk,
+      consent_marketing_at: marketingOk ? now : null,
+    }
+
     try {
       const supabase = createServiceClient()
       const { error: e1 } = await supabase.from('consultations').insert({
         ...baseRow,
+        ...consentRow,
         source: 'asset',
         utm_source: utm_source ?? null,
         utm_medium: utm_medium ?? null,

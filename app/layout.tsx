@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: '인슈픽 | 연금·상속 보험 무료 상담',
-    template: '%s | 인슈픽',
+    template: '%s | 인슈픽',   // 각 페이지 title 에는 '인슈픽' 을 넣지 말 것
   },
   description: '비과세 연금보험과 상속 종신보험. 특정 보험사에 소속되지 않은 설계사가 비교해서 설명드립니다.',
   keywords: [

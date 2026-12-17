@@ -88,7 +88,7 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
           <p className="text-[15px] text-ink-2 mb-1">읽는 것보다 확인이 빠릅니다</p>
           <p className="text-[20px] font-extrabold text-ink mb-5">내 보험의 실질 가치, 30초 진단하기</p>
           <Link
-            href="/jindan"
+            href="/consult"
             className="inline-block bg-orange-brand text-white px-8 py-3.5 rounded-2xl font-bold text-[16px] shadow-cta hover:bg-orange-hover transition-colors"
           >
             무료 진단하기 →
