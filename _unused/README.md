@@ -30,3 +30,18 @@
   45세 시작 → 매달 188만 원
   55세 시작 → 매달 418만 원
   수익률 0% 로 두면 단순합산과 정확히 일치함
+
+## 예전 디자인 컴포넌트 (2026-12-17)
+
+`_unused/old-design/` — violet/orange 시절 컴포넌트. 지금 아무 데서도 쓰지 않습니다.
+tailwind.config 에서 `orange-brand`, `pink-brand`, `violet-*`, `shadow-cta` 가
+없어져서 **되살리려면 색상부터 다시 정의**해야 합니다.
+
+| 파일 | 비고 |
+|---|---|
+| `HowItWorks.tsx` | 상담 프로세스 — 지금은 각 페이지에 직접 들어 있음 |
+| `Testimonials.tsx` | 후기 — 실제 후기가 없어 쓰지 않음. 가짜 후기를 넣지 말 것 |
+| `TrustSection.tsx` | 신뢰 섹션 |
+| `LogoMarquee.tsx` | 보험사 로고 흐름 |
+| `FAQSection.tsx` | FAQ — P1 에서 새로 만들 예정 |
+| `animated-hero.tsx` | 예전 히어로 |
