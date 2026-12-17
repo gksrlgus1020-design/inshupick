@@ -44,7 +44,10 @@ export default function ContactProcess({
           <li className={dark ? 'font-semibold text-white' : 'font-semibold text-ink-900'}>신청</li>
           <Arrow dark={dark} />
           <li>
-            <b className="text-primary font-semibold">{CONTACT_PROCESS.timing}</b> 먼저 인사·자료 발송
+            <b className={`font-semibold ${dark ? 'text-primary-light' : 'text-primary'}`}>
+              {CONTACT_PROCESS.timing}
+            </b>{' '}
+            먼저 인사·자료 발송
           </li>
           <Arrow dark={dark} />
           <li>통화·만남은 원하실 때만</li>

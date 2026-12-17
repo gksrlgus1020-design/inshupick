@@ -31,7 +31,7 @@ export default function HeroOffer() {
       className="pt-24 pb-12 md:pt-28 md:pb-16 px-5 md:px-6"
       style={{
         background:
-          'radial-gradient(ellipse 80% 55% at 50% -5%, rgba(194,65,12,0.30) 0%, #130D09 65%)',
+          'radial-gradient(ellipse 95% 60% at 50% -10%, rgba(194,65,12,0.20) 0%, #130D09 58%)',
       }}
     >
       <div className="max-w-container mx-auto">
@@ -39,12 +39,12 @@ export default function HeroOffer() {
           {/* ── 제목 (모바일 1번) ── */}
           <div className="order-1 lg:col-start-1 lg:row-start-1">
             <span className="inline-flex items-center gap-2 bg-white/10 border border-white/15 text-white/70 text-[13px] font-semibold px-4 py-2 rounded-full mb-5">
-              <Coins className="w-3.5 h-3.5 text-primary" />
+              <Coins className="w-3.5 h-3.5 text-primary-light" />
               비과세 연금보험 · 최저보증
             </span>
 
             <h1 className="text-[30px] md:text-[42px] font-bold text-white leading-[1.2] tracking-[-0.04em] mb-3 text-balance">
-              최저보증 연 <span className="text-primary">{HERO_OFFER.guaranteeRate}</span> 연금,
+              최저보증 연 <span className="text-primary-light">{HERO_OFFER.guaranteeRate}</span> 연금,
               <br />
               <RotatingHeadline lines={HERO_LINES} />
             </h1>
@@ -100,7 +100,7 @@ export default function HeroOffer() {
                 </span>
               )}
               <div className="min-w-0">
-                <p className="text-[11px] font-bold text-primary tracking-[0.06em] mb-0.5">
+                <p className="text-[11px] font-bold text-primary-light tracking-[0.06em] mb-0.5">
                   받으실 자료
                 </p>
                 <p className="text-[13.5px] text-white/75 leading-[1.5] tracking-[-0.01em]">

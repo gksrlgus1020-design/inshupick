@@ -30,7 +30,7 @@ export default function CompareExample() {
             className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 py-4 border-b border-white/10"
           >
             <div className="min-w-0">
-              <p className="text-[14.5px] font-bold text-primary tracking-[-0.02em]">{r.name}</p>
+              <p className="text-[14.5px] font-bold text-primary-light tracking-[-0.02em]">{r.name}</p>
               <p className="text-[12.5px] text-white/40 leading-[1.6] tracking-[-0.01em] mt-1">
                 {r.paid}
               </p>
@@ -53,7 +53,7 @@ export default function CompareExample() {
           <p className="text-[13.5px] font-semibold text-white/75 tracking-[-0.01em]">
             {c.stepNote.label}
           </p>
-          <p className="text-[18px] font-bold text-primary tracking-[-0.02em]">
+          <p className="text-[18px] font-bold text-primary-light tracking-[-0.02em]">
             {c.stepNote.value}
           </p>
         </div>

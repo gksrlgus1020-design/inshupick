@@ -16,7 +16,7 @@ export default function ComplianceBadge() {
         stroke="currentColor"
         strokeWidth="2"
         aria-hidden="true"
-        className="text-primary/70 flex-shrink-0"
+        className="text-primary-light/80 flex-shrink-0"
       >
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
       </svg>
