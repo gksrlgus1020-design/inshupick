@@ -4,6 +4,7 @@ import { Coins, Landmark, Clock, ArrowRight } from 'lucide-react'
 import { getAllPosts } from '@/lib/blog'
 import { FadeIn } from '@/components/ui/fade-in'
 import RiskNotice from '@/components/RiskNotice'
+import ContactProcess from '@/components/ContactProcess'
 import { AGENT } from '@/lib/site-config'
 import { PRODUCTS, PRODUCT_GROUPS, COMMON_RISKS, productsByGroup } from '@/lib/products'
 
@@ -287,6 +288,8 @@ export default function HomePage() {
           </div>
         </section>
       )}
+
+      <ContactProcess variant="full" />
 
       {/* ── 하단 CTA ── */}
       <section

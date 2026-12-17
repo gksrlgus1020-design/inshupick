@@ -3,6 +3,9 @@
 import { useEffect, useState } from 'react'
 import { PRODUCTS } from '@/lib/products'
 import ConsentFields from './ConsentFields'
+import ContactProcess from './ContactProcess'
+import SaveContactButton from './SaveContactButton'
+import { CONTACT_PROCESS } from '@/lib/contact-process'
 
 type Contact = '문자' | '카카오톡' | '전화' | null
 
@@ -98,34 +101,68 @@ export default function LeadForm({ defaultProduct }: { defaultProduct?: string }
   }
 
   if (submitted) {
+    const c = CONTACT_PROCESS
     return (
-      <div className="bg-white border border-border rounded-2xl p-8 md:p-10 text-center shadow-card">
-        <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-5">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-primary">
-            <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+      <div className="bg-white border border-border rounded-2xl p-7 md:p-9 shadow-card">
+        <div className="text-center">
+          <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-5">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-primary">
+              <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+          <h2 className="text-[22px] font-bold text-ink-900 tracking-[-0.02em] mb-3">
+            접수됐습니다
+          </h2>
+          <p className="text-[15px] text-ink-700 leading-[1.8] tracking-[-0.01em]">
+            {/* 이름은 화면 표시에만 씁니다. URL·로그·픽셀에 넣지 않습니다. */}
+            {name.trim()}님, <b className="text-ink-900">{c.timing}</b>, {c.timingLatest}{' '}
+            고르신 방법({contact})으로 연락드리겠습니다.
+          </p>
         </div>
-        <h2 className="text-[22px] font-bold text-ink-900 tracking-[-0.02em] mb-3">상담 신청이 접수됐습니다</h2>
-        <p className="text-[15px] text-ink-700 leading-[1.75] tracking-[-0.01em]">
-          한기현 설계사가 당일 또는 다음 영업일 안에
-          <br />
-          선택하신 방법({contact})으로 연락드리겠습니다.
+
+        {/* 보내는 사람 — 모르는 번호로 오해하지 않게 */}
+        <div className="mt-6 bg-surface-alt border border-border rounded-xl p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="flex items-center gap-3 flex-1">
+            <span className="w-11 h-11 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0">
+              <span className="text-[16px] font-bold text-primary">한</span>
+            </span>
+            <div>
+              <p className="text-[12.5px] text-ink-500 tracking-[-0.01em]">보내는 사람</p>
+              <p className="text-[15px] font-semibold text-ink-900 tracking-[-0.01em]">
+                {c.plannerName} 설계사 · {c.phone}
+              </p>
+            </div>
+          </div>
+          <SaveContactButton />
+        </div>
+
+        <p className="text-[14px] text-ink-700 leading-[1.7] tracking-[-0.01em] mt-6 text-center">
+          급하시면 바로 전화나 카카오톡 주세요.
         </p>
-        <p className="text-[14px] text-ink-500 leading-[1.7] tracking-[-0.01em] mt-5">
-          급하시면 바로 전화 주셔도 됩니다.
-        </p>
-        <a
-          href="tel:010-9870-9138"
-          className="inline-flex items-center justify-center mt-4 bg-ink text-white px-7 h-[50px] rounded-[10px] font-semibold text-[16px] hover:bg-ink-900 transition-colors"
-        >
-          010-9870-9138
-        </a>
+        <div className="flex flex-col sm:flex-row gap-2.5 mt-4">
+          <a
+            href={`tel:${c.phone.replace(/-/g, '')}`}
+            className="flex-1 inline-flex items-center justify-center bg-ink text-white h-[50px] rounded-[10px] font-semibold text-[16px] hover:bg-ink-900 transition-colors"
+          >
+            {c.phone}
+          </a>
+          <a
+            href={c.kakaoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-1 inline-flex items-center justify-center bg-[#FAE100] text-[#3A1D1D] h-[50px] rounded-[10px] font-bold text-[16px] hover:brightness-95 transition-all"
+          >
+            카카오톡 문의
+          </a>
+        </div>
       </div>
     )
   }
 
   return (
     <form onSubmit={submit} className="bg-white border border-border rounded-2xl p-6 md:p-8 shadow-card">
+      {/* 신청하면 어떻게 되는지 — 입력 시작 전에 먼저 보여준다 */}
+      <ContactProcess variant="compact" />
       {/* 상품 */}
       <Field label="어떤 상품이 궁금하신가요?" required>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
