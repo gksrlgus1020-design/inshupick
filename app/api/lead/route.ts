@@ -3,7 +3,7 @@ import { createServiceClient } from '@/lib/supabase'
 import { sendTelegramNotification, formatAssetMessage } from '@/lib/telegram'
 import { PRODUCTS } from '@/lib/products'
 import {
-  GENDERS, AGE_BANDS, PREMIUMS, PAY_YEARS, START_AGES, validBirthYear,
+  GENDERS, AGE_BANDS, PREMIUMS, PAY_YEARS, START_AGES, validBirthYear, validBirthDate,
 } from '@/lib/lead-conditions'
 
 /**
@@ -43,6 +43,7 @@ export async function POST(req: NextRequest) {
     const {
       name, phone, product, goal, age_band, budget_band,
       gender, birth_year, premium_band, pay_years, start_age,
+      birth_date, death_benefit,
       contact_method, message,
       consent_marketing,
       utm_source, utm_medium, utm_campaign, utm_content,
@@ -83,6 +84,16 @@ export async function POST(req: NextRequest) {
       typeof birth_year === 'string' && validBirthYear(birth_year.trim())
         ? birth_year.trim()
         : null
+
+    // 생년월일(종신)은 YYYY-MM-DD 형태이고 실제로 있는 날짜일 때만 받는다
+    const birthDateClean = (() => {
+      if (typeof birth_date !== 'string') return null
+      const m = birth_date.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/)
+      return m && validBirthDate(m[1], m[2], m[3]) ? birth_date.trim() : null
+    })()
+
+    // 희망 사망보험금은 직접 입력도 받으므로 길이만 자른다
+    const benefitClean = clip(death_benefit, 30)
     const premiumClean = pick(premium_band, ALLOWED_PREMIUM)
     const payYearsClean = pick(pay_years, ALLOWED_PAY_YEARS)
     const startAgeClean = pick(start_age, ALLOWED_START_AGE)
@@ -95,6 +106,8 @@ export async function POST(req: NextRequest) {
       goalClean ? `목적: ${goalClean}` : null,
       genderClean ? `성별: ${genderClean}` : null,
       birthYearClean ? `출생연도: ${birthYearClean}년생` : null,
+      birthDateClean ? `생년월일: ${birthDateClean}` : null,
+      benefitClean ? `희망 사망보험금: ${benefitClean}` : null,
       ageClean ? `연령대: ${ageClean}` : null,
       premiumClean ? `월 납입: ${premiumClean}` : null,
       payYearsClean ? `납입기간: ${payYearsClean}` : null,
@@ -125,6 +138,8 @@ export async function POST(req: NextRequest) {
     const conditionRow = {
       gender: genderClean,
       birth_year: birthYearClean,
+      birth_date: birthDateClean,
+      death_benefit: benefitClean,
       age_band: ageClean,
       premium_band: premiumClean,
       pay_years: payYearsClean,

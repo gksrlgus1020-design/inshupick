@@ -37,3 +37,34 @@ export const DEFAULTS = {
  * 1단계에서 출생연도를 이미 받았다면 2단계에서는 묻지 않습니다.
  */
 export const AGE_BANDS = ['30대 이하', '40대', '50대', '60대 이상'] as const
+
+/* ── 상속 종신보험 ──────────────────────────────────────── */
+
+/**
+ * 희망 사망보험금.
+ * 종신은 연금처럼 '매달 얼마'가 아니라 '한 번에 얼마'를 정하는 상품이라
+ * 금액 단위를 연금 쪽과 따로 둡니다.
+ */
+export const DEATH_BENEFITS = ['5천만원', '1억원', '2억원', '3억원 이상'] as const
+
+/** 위 보기에 없으면 직접 적게 합니다. */
+export const DEATH_BENEFIT_CUSTOM = '직접 입력'
+
+/**
+ * 생년월일 — 종신은 보험나이로 보험료가 갈려서 연·월·일을 다 받습니다.
+ * (연금은 출생연도만 받습니다. 비교요약서를 뽑는 데 그만큼이면 충분합니다.)
+ */
+export function validBirthDate(y: string, m: string, d: string): boolean {
+  if (!/^\d{4}$/.test(y) || !/^\d{1,2}$/.test(m) || !/^\d{1,2}$/.test(d)) return false
+  const Y = Number(y), M = Number(m), D = Number(d)
+  if (Y < BIRTH_YEAR_MIN || Y > birthYearMax()) return false
+  if (M < 1 || M > 12 || D < 1 || D > 31) return false
+  // 2월 30일 같은 날짜를 걸러냅니다
+  const dt = new Date(Y, M - 1, D)
+  return dt.getFullYear() === Y && dt.getMonth() === M - 1 && dt.getDate() === D
+}
+
+/** YYYY-MM-DD 로 맞춥니다. */
+export function toBirthDate(y: string, m: string, d: string): string {
+  return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`
+}

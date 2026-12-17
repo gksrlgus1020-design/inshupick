@@ -5,7 +5,8 @@ import ContactProcess from '@/components/ContactProcess'
 import ComplianceBadge from '@/components/ComplianceBadge'
 import CompareExample from '@/components/CompareExample'
 import { AGENT } from '@/lib/site-config'
-import { HERO_OFFER, conditionLine, heroNotices } from '@/lib/hero-offer'
+import { HERO_OFFER, HERO_LINES, conditionLine, heroNotices } from '@/lib/hero-offer'
+import RotatingHeadline from '@/components/RotatingHeadline'
 import { SAMPLE_IMAGES } from '@/lib/sample-preview'
 import { sampleImageExists } from '@/lib/sample-images.server'
 
@@ -45,7 +46,7 @@ export default function HeroOffer() {
             <h1 className="text-[30px] md:text-[42px] font-bold text-white leading-[1.2] tracking-[-0.04em] mb-3 text-balance">
               최저보증 연 <span className="text-primary">{HERO_OFFER.guaranteeRate}</span> 연금,
               <br />
-              나는 매달 얼마나 받을까?
+              <RotatingHeadline lines={HERO_LINES} />
             </h1>
 
             {/* 조건 줄 — 제목에서 떼어놓지 마세요. 7% 만 남으면 과장이 됩니다. */}

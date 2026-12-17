@@ -38,6 +38,7 @@ export default function PrivacyPage() {
           rows={[
             ['필수', COLLECTED.required.join(', ')],
             ['연금 상담 시', COLLECTED.pension.join(', ')],
+            ['상속 종신 상담 시', COLLECTED.life.join(', ')],
             ['선택', COLLECTED.optional.join(', ')],
             ['자동 수집', COLLECTED.auto.join(', ')],
           ]}
@@ -215,7 +216,7 @@ export default function PrivacyPage() {
           rows={[
             [
               '2026년 12월 17일',
-              '연금 상담 조건(성별·출생연도·희망 월 납입액·납입기간·연금 개시 희망 나이) 수집 항목 추가, 수집·이용 목적 문구 정비',
+              '연금 상담 조건(성별·출생연도·희망 월 납입액·납입기간·연금 개시 희망 나이)과 상속 종신 상담 조건(성별·생년월일·희망 사망보험금) 수집 항목 추가, 수집·이용 목적 문구 정비',
             ],
             ['2026년 12월 17일', '시행 (취급 상품 변경에 따른 전면 개정)'],
           ]}

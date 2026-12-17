@@ -29,6 +29,7 @@ export default function ConsentFields({
   marketingAgreed,
   onMarketingChange,
   showPension = false,
+  showLife = false,
 }: {
   privacyAgreed: boolean
   onPrivacyChange: (v: boolean) => void
@@ -36,6 +37,7 @@ export default function ConsentFields({
   onMarketingChange: (v: boolean) => void
   /** 연금 조건(성별·연령대·월 납입·납입기간·개시 나이)을 함께 받는 폼이면 true */
   showPension?: boolean
+  showLife?: boolean
 }) {
   const [open, setOpen] = useState(false)
 
@@ -74,6 +76,7 @@ export default function ConsentFields({
             <Row label="필수 항목">
               {COLLECTED.required.join(', ')}
               {showPension && <>, {COLLECTED.pension.join(', ')}</>}
+              {showLife && <>, {COLLECTED.life.join(', ')}</>}
             </Row>
             <Row label="선택 항목">
               {COLLECTED.optional.join(', ')}

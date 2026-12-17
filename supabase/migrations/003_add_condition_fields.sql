@@ -23,3 +23,12 @@ COMMENT ON COLUMN public.consultations.age_band     IS '연령대 (2단계 선�
 COMMENT ON COLUMN public.consultations.premium_band IS '희망 월 납입액';
 COMMENT ON COLUMN public.consultations.pay_years    IS '납입기간 (5·7·10·12·15·20년)';
 COMMENT ON COLUMN public.consultations.start_age    IS '연금 개시 희망 나이 (60~75세)';
+
+-- 상속 종신 조건 (2026-12-17 추가)
+-- 종신은 보험나이로 보험료가 갈려서 생년월일을 받습니다.
+ALTER TABLE public.consultations
+  ADD COLUMN IF NOT EXISTS birth_date    text,
+  ADD COLUMN IF NOT EXISTS death_benefit text;
+
+COMMENT ON COLUMN public.consultations.birth_date    IS 'YYYY-MM-DD (상속 종신 조건)';
+COMMENT ON COLUMN public.consultations.death_benefit IS '희망 사망보험금 (보기 선택 또는 직접 입력)';

@@ -52,6 +52,20 @@ export const HERO_OFFER = {
   isVariable: false,
 } as const
 
+/**
+ * 제목 둘째 줄 — 5초마다 돌아갑니다.
+ *
+ * ⚠️ 여기에 수익률·원금 보장을 뜻하는 말을 쓰지 마세요.
+ *    "1위 / 추천 / 최고" 같은 말도 안 됩니다.
+ *    둘째 줄이 뭐로 바뀌든 바로 아래 조건 줄(연단리 + 기간)은 그대로 있습니다.
+ */
+export const HERO_LINES = [
+  '나는 매달 얼마나 받을까?',
+  '같은 7%인데 금액이 다릅니다',
+  '65세부터 매달, 얼마일까요?',
+  '비교해 보기 전엔 모릅니다',
+] as const
+
 /** TODO 이거나 비어 있으면 '없는 값'으로 봅니다. */
 function missing(v: string): boolean {
   const s = v.trim()

@@ -9,6 +9,7 @@ import ContactProcess from './ContactProcess'
 import {
   GENDERS, PREMIUMS, PAY_YEARS, START_AGES, DEFAULTS,
   birthYearMax, BIRTH_YEAR_MIN, validBirthYear,
+  DEATH_BENEFITS, DEATH_BENEFIT_CUSTOM, validBirthDate, toBirthDate,
 } from '@/lib/lead-conditions'
 
 /**
@@ -33,6 +34,7 @@ const PRODUCT_OPTIONS = [...PRODUCTS.map((p) => p.name), '아직 모르겠습니
  * 값도 보내지 않습니다.
  */
 const PENSION_PRODUCT = '비과세 연금보험'
+const LIFE_PRODUCT = '상속 종신보험'
 
 /** 2단계로 넘길 접수 정보. URL 이 아니라 여기에만 둡니다. */
 export const LEAD_KEY = 'inshupick.lead'
@@ -75,11 +77,22 @@ export default function LeadForm({
   const [payYears, setPayYears] = useState<string>(DEFAULTS.payYears)
   const [startAge, setStartAge] = useState<string>(DEFAULTS.startAge)
 
+  // 상속 종신 — 생년월일·희망 사망보험금
+  const [bY, setBY] = useState('')
+  const [bM, setBM] = useState('')
+  const [bD, setBD] = useState('')
+  const [benefit, setBenefit] = useState('')
+  const [benefitCustom, setBenefitCustom] = useState('')
+
   const [agreed, setAgreed] = useState(false)
   const [marketing, setMarketing] = useState(false)
 
-  /** 조건 칸을 지금 보여줄지 — 연금을 고른 경우에만 */
+  /** 조건 칸을 지금 보여줄지 — 고른 상품에 따라 다릅니다 */
   const conditionsOn = showConditions && product === PENSION_PRODUCT
+  const lifeOn = showConditions && product === LIFE_PRODUCT
+
+  /** 화면에 적힌 그대로의 희망 사망보험금 */
+  const benefitValue = benefit === DEATH_BENEFIT_CUSTOM ? benefitCustom.trim() : benefit
 
   const [submitting, setSubmitting] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -116,6 +129,11 @@ export default function LeadForm({
       if (!validBirthYear(birthYear))
         next.birthYear = `태어난 해를 네 자리로 적어 주세요. (${BIRTH_YEAR_MIN}~${birthYearMax()})`
     }
+    if (lifeOn) {
+      if (!gender) next.gender = '성별을 골라 주세요.'
+      if (!validBirthDate(bY, bM, bD)) next.birthDate = '생년월일을 정확히 적어 주세요.'
+      if (!benefitValue) next.benefit = '희망하시는 사망보험금을 골라 주세요.'
+    }
     if (!agreed) next.agreed = '개인정보 수집·이용에 동의해 주세요. (필수)'
 
     setErrors(next)
@@ -149,6 +167,13 @@ export default function LeadForm({
                 start_age: startAge,
               }
             : {}),
+          ...(lifeOn
+            ? {
+                gender,
+                birth_date: toBirthDate(bY, bM, bD),
+                death_benefit: benefitValue,
+              }
+            : {}),
           ...utms,
         }),
       })
@@ -167,12 +192,14 @@ export default function LeadForm({
           name: name.trim(),
           contact,
           // 1단계에서 이미 받은 항목은 2단계에서 다시 묻지 않습니다.
-          conditions: conditionsOn,
+          conditions: conditionsOn || lifeOn,
           summary: conditionsOn
             ? [gender, `${birthYear}년생`, `월 ${premium}`, `${payYears}납`, `${startAge} 개시`].join(
                 ' · ',
               )
-            : null,
+            : lifeOn
+              ? [gender, `${toBirthDate(bY, bM, bD)}생`, `사망보험금 ${benefitValue}`].join(' · ')
+              : null,
         }),
       )
     } catch {
@@ -251,13 +278,107 @@ export default function LeadForm({
             <p className="text-[14px] font-bold text-ink-900 tracking-[-0.015em]">자료 받으실 분</p>
           </div>
         </div>
+      ) : lifeOn ? (
+        /* 상속 종신 — 연금과 다른 칸을 받습니다. 개시 나이·납입기간은 묻지 않습니다. */
+        <div className="mb-7">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="w-5 h-5 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center flex-shrink-0">
+              1
+            </span>
+            <p className="text-[14px] font-bold text-ink-900 tracking-[-0.015em]">내 조건 넣기</p>
+          </div>
+          <p className="text-[12.5px] text-ink-500 tracking-[-0.01em] mb-3.5 pl-7">
+            종신은 매달 받는 상품이 아니라, 남기실 금액을 정하는 상품입니다.
+          </p>
+
+          <div className="bg-surface-tint border border-primary/15 rounded-2xl px-5 py-5">
+            <p
+              id="field-gender"
+              className="text-[17px] md:text-[18px] text-ink-900 leading-[2.2] tracking-[-0.02em]"
+            >
+              <Pick value={gender} onChange={(v) => { setGender(v); clearError('gender') }}
+                options={GENDERS} placeholder="성별" invalid={Boolean(errors.gender)} />
+              ,{' '}
+              <span id="field-birthDate" className="whitespace-nowrap">
+                <Num value={bY} onChange={(v) => { setBY(v); clearError('birthDate') }}
+                  len={4} ph="1980" invalid={Boolean(errors.birthDate)} />
+                년{' '}
+                <Num value={bM} onChange={(v) => { setBM(v); clearError('birthDate') }}
+                  len={2} ph="01" invalid={Boolean(errors.birthDate)} />
+                월{' '}
+                <Num value={bD} onChange={(v) => { setBD(v); clearError('birthDate') }}
+                  len={2} ph="01" invalid={Boolean(errors.birthDate)} />
+                일생
+              </span>
+            </p>
+
+            {(errors.gender || errors.birthDate) && (
+              <p role="alert" className="text-[12.5px] text-red-600 mt-3 tracking-[-0.01em]">
+                {errors.gender || errors.birthDate}
+              </p>
+            )}
+
+            <div id="field-benefit" className="mt-6 pt-5 border-t border-primary/15">
+              <p className="text-[14px] font-semibold text-ink-900 tracking-[-0.015em] mb-3">
+                남기고 싶은 사망보험금
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {DEATH_BENEFITS.map((b) => (
+                  <Choice
+                    key={b}
+                    on={benefit === b}
+                    onClick={() => { setBenefit(b); clearError('benefit') }}
+                  >
+                    {b}
+                  </Choice>
+                ))}
+                <div className="col-span-2">
+                  <Choice
+                    on={benefit === DEATH_BENEFIT_CUSTOM}
+                    onClick={() => { setBenefit(DEATH_BENEFIT_CUSTOM); clearError('benefit') }}
+                  >
+                    {DEATH_BENEFIT_CUSTOM}
+                  </Choice>
+                </div>
+              </div>
+
+              {benefit === DEATH_BENEFIT_CUSTOM && (
+                <input
+                  value={benefitCustom}
+                  onChange={(e) => { setBenefitCustom(e.target.value); clearError('benefit') }}
+                  maxLength={20}
+                  placeholder="예) 1억 5천만원"
+                  aria-label="희망 사망보험금 직접 입력"
+                  aria-invalid={Boolean(errors.benefit)}
+                  className={`${input(errors.benefit)} mt-2`}
+                />
+              )}
+
+              {errors.benefit && (
+                <p role="alert" className="text-[12.5px] text-red-600 mt-2 tracking-[-0.01em]">
+                  {errors.benefit}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <p className="text-[12px] text-ink-500 leading-[1.7] tracking-[-0.01em] mt-3">
+            보험료는 화면에서 계산하지 않습니다. 넣으신 조건으로 설계사가 직접 뽑아 보내드립니다.
+          </p>
+
+          <div className="flex items-center gap-2 mt-7 mb-3.5">
+            <span className="w-5 h-5 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center flex-shrink-0">
+              2
+            </span>
+            <p className="text-[14px] font-bold text-ink-900 tracking-[-0.015em]">자료 받으실 분</p>
+          </div>
+        </div>
       ) : showConditions ? (
-        /* 연금 폼인데 연금이 아닌 상품을 고른 경우 — 왜 칸이 사라졌는지 밝힙니다 */
+        /* 연금도 종신도 아닌 경우(아직 모르겠습니다) */
         <div className="mb-7">
           <div className="bg-surface border border-border rounded-2xl px-5 py-4">
             <p className="text-[13.5px] text-ink-700 leading-[1.75] tracking-[-0.01em]">
-              상속 종신보험은 연금처럼 매달 받는 상품이 아닙니다. 그래서 개시 나이·납입기간
-              같은 연금 조건은 받지 않습니다. 보장 금액과 납입 방법은 상담에서 안내드립니다.
+              어떤 쪽이 맞는지부터 같이 보겠습니다. 연락처만 남겨 주세요.
             </p>
           </div>
           <p className="text-[13px] font-bold text-ink-900 tracking-[-0.015em] mt-6 mb-3.5">
@@ -347,6 +468,7 @@ export default function LeadForm({
       <div id="field-agreed">
         <ConsentFields
           showPension={conditionsOn}
+          showLife={lifeOn}
           privacyAgreed={agreed}
           onPrivacyChange={(v) => {
             setAgreed(v)
@@ -527,6 +649,43 @@ function YearInput({
       aria-label="태어난 해"
       aria-invalid={invalid}
       className={`w-[5ch] bg-transparent font-bold text-center pb-1 border-b-2 rounded-none focus:outline-none focus:border-primary-hover placeholder:font-normal placeholder:text-ink-400 transition-colors ${
+        invalid
+          ? 'border-red-500 text-red-600'
+          : value
+            ? 'border-primary text-primary'
+            : 'border-ink-400 text-ink-900'
+      }`}
+    />
+  )
+}
+
+/** 문장 안에 들어가는 밑줄 숫자칸. 자릿수만큼만 받습니다. */
+function Num({
+  value,
+  onChange,
+  len,
+  ph,
+  invalid = false,
+}: {
+  value: string
+  onChange: (v: string) => void
+  len: number
+  ph: string
+  invalid?: boolean
+}) {
+  return (
+    <input
+      value={value}
+      onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, len))}
+      type="text"
+      inputMode="numeric"
+      maxLength={len}
+      placeholder={ph}
+      aria-label={ph}
+      aria-invalid={invalid}
+      className={`bg-transparent font-bold text-center pb-1 border-b-2 rounded-none focus:outline-none focus:border-primary-hover placeholder:font-normal placeholder:text-ink-400 transition-colors ${
+        len === 4 ? 'w-[5ch]' : 'w-[3ch]'
+      } ${
         invalid
           ? 'border-red-500 text-red-600'
           : value
