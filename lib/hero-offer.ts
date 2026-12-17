@@ -30,11 +30,15 @@ export const HERO_OFFER = {
   /** 무엇에 적용되는 이율인지. 이 문구를 빼면 수익률로 오인됩니다. */
   guaranteeBasis: '최저연금기준금액 연단리',
 
-  /** 적용 기간. 가입제안서 3·12쪽 */
+  /** 적용 기간 — 전체. 하단 고지에 그대로 들어갑니다. 가입제안서 3·12쪽 */
   guaranteePeriod: '계약일부터 20년까지 연단리 7%, 이후 연금개시까지 5%',
 
-  /** 가입제안서 3쪽 (나)(3) · 12쪽 — 제안서에 그대로 적힌 값입니다. */
-  compoundEquivalent: '대표계약(40세 남·10년납·65세 개시) 기준 연복리 4.21%',
+  /**
+   * 제목 아래 조건 줄에 쓰는 짧은 기간 표기.
+   * 7% 가 언제까지인지는 제목과 같은 화면에 반드시 있어야 합니다.
+   * 이 값을 비우지 마세요. 비우면 7% 만 남습니다.
+   */
+  guaranteePeriodShort: '계약일부터 20년까지',
 
   /** 기준일. 이율이 바뀌면 같이 갱신해야 합니다.
    *  받은 자료가 상품안내장이 아니라 가입제안서라 그대로 적습니다. */
@@ -74,20 +78,21 @@ export function heroOfferReady(): boolean {
 export function conditionLine(): string {
   const o = HERO_OFFER
   const parts = [`${o.guaranteeBasis} ${o.guaranteeRate}`]
-  const period = heroField(o.guaranteePeriod)
+  const period = heroField(o.guaranteePeriodShort)
   if (period) parts.push(period)
-  const comp = heroField(o.compoundEquivalent)
-  if (comp) parts.push(`복리 환산 ${comp}`)
   return parts.join(' · ')
 }
 
 /** 히어로 하단 고지. 접지 않고 항상 보이게 둡니다. */
 export function heroNotices(): string[] {
   const o = HERO_OFFER
-  const out = [
+  const out: string[] = []
+  const period = heroField(o.guaranteePeriod)
+  if (period) out.push(`최저보증이율은 ${period}가 적용됩니다.`)
+  out.push(
     '최저보증은 연금 개시 시 연금기준금액에 적용되며, 중도 해지 시에는 적용되지 않고 ' +
       '해지환급금이 납입보험료보다 적을 수 있습니다.',
-  ]
+  )
   if (o.isVariable) {
     out.push('변액보험으로, 실제 연금액은 투자수익률에 따라 달라질 수 있습니다.')
   }

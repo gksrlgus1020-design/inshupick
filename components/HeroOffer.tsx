@@ -60,6 +60,25 @@ export default function HeroOffer() {
             <p className="text-[13.5px] text-white/45 tracking-[-0.01em] mt-4">
               {AGENT.name} 설계사 · {AGENT.company}
             </p>
+
+            {/* 우수인증설계사 마크 — 지우지 마세요. 인증번호는 lib/site-config.ts */}
+            <div className="flex items-center gap-4 md:gap-5 mt-7 pt-7 border-t border-white/10">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/cic-mark.png"
+                alt="우수인증설계사 인증 마크"
+                className="h-[86px] md:h-[96px] w-auto flex-shrink-0"
+              />
+              <div className="min-w-0">
+                <p className="text-[14px] md:text-[15px] font-semibold text-white/85 leading-[1.5] tracking-[-0.015em]">
+                  {AGENT.certLine}
+                </p>
+                <p className="text-[13.5px] text-white/45 leading-[1.7] tracking-[-0.01em] mt-1.5 max-w-[420px]">
+                  특정 보험사에 소속되지 않았습니다. 여러 회사 상품을 나란히 놓고,
+                  유의사항까지 같이 말씀드립니다.
+                </p>
+              </div>
+            </div>
           </div>
 
           {/* ── 신청 카드 (모바일 2번) ── */}
