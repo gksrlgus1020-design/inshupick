@@ -216,6 +216,40 @@ export default function LeadForm({
     router.push('/consult/done')
   }
 
+  /**
+   * 상품 탭 — 조건 입력을 켠 폼(히어로)에서만 1단계 맨 위에 둡니다.
+   * 고르는 상품에 따라 아래 칸이 통째로 바뀌므로, 아래가 아니라 맨 위에 있어야 합니다.
+   * /consult 처럼 조건 입력이 꺼진 폼에서는 기존 자리(2단계)에 그대로 둡니다.
+   */
+  const productTabs = (
+    <div id="field-product" className="mb-4">
+      <div className="grid grid-cols-2 gap-1.5">
+        {PRODUCT_OPTIONS.slice(0, 2).map((p) => (
+          <Pill
+            key={p}
+            on={product === p}
+            onClick={() => { setProduct(p); clearError('product') }}
+          >
+            {p}
+          </Pill>
+        ))}
+      </div>
+      <div className="mt-1.5">
+        <Pill
+          on={product === PRODUCT_OPTIONS[2]}
+          onClick={() => { setProduct(PRODUCT_OPTIONS[2]); clearError('product') }}
+        >
+          {PRODUCT_OPTIONS[2]}
+        </Pill>
+      </div>
+      {errors.product && (
+        <p role="alert" className="text-[12.5px] text-red-600 mt-2 tracking-[-0.01em]">
+          {errors.product}
+        </p>
+      )}
+    </div>
+  )
+
   return (
     <form
       onSubmit={submit}
@@ -226,8 +260,10 @@ export default function LeadForm({
       {conditionsOn ? (
         <div className="mb-7">
           <StepTitle n={1} title="내 조건 넣기">
-            아래를 눌러 내 조건으로 바꿔 보세요.
+            무엇을 알아보실지 고르고, 아래 조건을 바꿔 보세요.
           </StepTitle>
+
+          {productTabs}
 
           <div className="bg-surface-tint border border-primary/15 rounded-2xl px-3.5 py-1 md:px-4">
             <Row id="field-gender" label="성별" error={errors.gender}>
@@ -314,6 +350,8 @@ export default function LeadForm({
             종신은 매달 받는 상품이 아니라, 남기실 금액을 정하는 상품입니다.
           </StepTitle>
 
+          {productTabs}
+
           <div className="bg-surface-tint border border-primary/15 rounded-2xl px-3.5 py-1 md:px-4">
             <Row id="field-gender" label="성별" error={errors.gender}>
               <div className="grid grid-cols-2 gap-2 max-w-[220px]">
@@ -380,14 +418,19 @@ export default function LeadForm({
       ) : showConditions ? (
         /* 연금도 종신도 아닌 경우(아직 모르겠습니다) */
         <div className="mb-7">
+          <StepTitle n={1} title="내 조건 넣기">
+            무엇을 알아보실지 고르면 여쭤볼 내용이 바뀝니다.
+          </StepTitle>
+
+          {productTabs}
+
           <div className="bg-surface border border-border rounded-2xl px-5 py-4">
             <p className="text-[13.5px] text-ink-700 leading-[1.75] tracking-[-0.01em]">
               어떤 쪽이 맞는지부터 같이 보겠습니다. 연락처만 남겨 주세요.
             </p>
           </div>
-          <p className="text-[13px] font-bold text-ink-900 tracking-[-0.015em] mt-6 mb-3.5">
-            자료 받으실 분
-          </p>
+
+          <StepTitle n={2} title="자료 받으실 분" className="mt-7 mb-3.5" />
         </div>
       ) : (
         <p className="text-[14px] text-ink-700 leading-[1.7] tracking-[-0.01em] mb-6">
@@ -452,22 +495,24 @@ export default function LeadForm({
         </div>
       </Field>
 
-      <Field id="field-product" label="어떤 상품이 궁금하신가요?" required error={errors.product}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {PRODUCT_OPTIONS.map((p) => (
-            <Choice
-              key={p}
-              on={product === p}
-              onClick={() => {
-                setProduct(p)
-                clearError('product')
-              }}
-            >
-              {p}
-            </Choice>
-          ))}
-        </div>
-      </Field>
+      {!showConditions && (
+        <Field id="field-product" label="어떤 상품이 궁금하신가요?" required error={errors.product}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {PRODUCT_OPTIONS.map((p) => (
+              <Choice
+                key={p}
+                on={product === p}
+                onClick={() => {
+                  setProduct(p)
+                  clearError('product')
+                }}
+              >
+                {p}
+              </Choice>
+            ))}
+          </div>
+        </Field>
+      )}
 
       <div id="field-agreed">
         <ConsentFields
