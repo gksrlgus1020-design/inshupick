@@ -45,7 +45,7 @@ export default function HeroOffer() {
             <h1 className="text-[30px] md:text-[42px] font-bold text-white leading-[1.2] tracking-[-0.04em] mb-3 text-balance">
               최저보증 연 <span className="text-primary">{HERO_OFFER.guaranteeRate}</span> 연금,
               <br />
-              65세부터 얼마인지 보여드립니다
+              나는 매달 얼마나 받을까?
             </h1>
 
             {/* 조건 줄 — 제목에서 떼어놓지 마세요. 7% 만 남으면 과장이 됩니다. */}
@@ -54,7 +54,8 @@ export default function HeroOffer() {
             </p>
 
             <p className="text-[15.5px] md:text-[16.5px] text-white/60 leading-[1.75] tracking-[-0.015em] max-w-[520px]">
-              조건(나이 · 월 납입 · 납입기간)을 남겨주시면 비교요약서로 정리해 보내드립니다.
+              나이와 월 납입액만 넣어 보세요. 65세부터 매달 얼마인지, 같은 조건으로 계산해
+              비교요약서로 보내드립니다.
             </p>
 
             <p className="text-[13.5px] text-white/45 tracking-[-0.01em] mt-4">

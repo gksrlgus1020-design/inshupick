@@ -27,6 +27,13 @@ type Contact = '문자' | '카카오톡' | '전화' | null
 
 const PRODUCT_OPTIONS = [...PRODUCTS.map((p) => p.name), '아직 모르겠습니다']
 
+/**
+ * 조건 입력(개시 나이·납입기간 등)은 연금에서만 받습니다.
+ * 상속 종신은 매달 받는 상품이 아니라서, 같은 칸을 두면 오해가 생깁니다.
+ * 값도 보내지 않습니다.
+ */
+const PENSION_PRODUCT = '비과세 연금보험'
+
 /** 2단계로 넘길 접수 정보. URL 이 아니라 여기에만 둡니다. */
 export const LEAD_KEY = 'inshupick.lead'
 
@@ -71,6 +78,9 @@ export default function LeadForm({
   const [agreed, setAgreed] = useState(false)
   const [marketing, setMarketing] = useState(false)
 
+  /** 조건 칸을 지금 보여줄지 — 연금을 고른 경우에만 */
+  const conditionsOn = showConditions && product === PENSION_PRODUCT
+
   const [submitting, setSubmitting] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [utms, setUtms] = useState<Record<string, string>>({})
@@ -101,7 +111,7 @@ export default function LeadForm({
     if (!validPhone(phone)) next.phone = '010으로 시작하는 휴대폰 번호를 입력해 주세요.'
     if (!contact) next.contact = '연락 방법을 골라 주세요.'
     if (!product) next.product = '관심 있는 상품을 골라 주세요.'
-    if (showConditions) {
+    if (conditionsOn) {
       if (!gender) next.gender = '성별을 골라 주세요.'
       if (!validBirthYear(birthYear))
         next.birthYear = `태어난 해를 네 자리로 적어 주세요. (${BIRTH_YEAR_MIN}~${birthYearMax()})`
@@ -130,7 +140,7 @@ export default function LeadForm({
           consent_marketing: marketing,
           // 조건 입력을 끈 폼에서는 키 자체를 보내지 않습니다.
           // 숨긴 칸의 이전 값이 따라가면 안 됩니다.
-          ...(showConditions
+          ...(conditionsOn
             ? {
                 gender,
                 birth_year: birthYear,
@@ -157,8 +167,8 @@ export default function LeadForm({
           name: name.trim(),
           contact,
           // 1단계에서 이미 받은 항목은 2단계에서 다시 묻지 않습니다.
-          conditions: showConditions,
-          summary: showConditions
+          conditions: conditionsOn,
+          summary: conditionsOn
             ? [gender, `${birthYear}년생`, `월 ${premium}`, `${payYears}납`, `${startAge} 개시`].join(
                 ' · ',
               )
@@ -184,7 +194,7 @@ export default function LeadForm({
     >
       {showProcess && <ContactProcess variant="compact" />}
 
-      {showConditions ? (
+      {conditionsOn ? (
         <div className="mb-7">
           <div className="flex items-center gap-2 mb-1">
             <span className="w-5 h-5 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center flex-shrink-0">
@@ -240,6 +250,19 @@ export default function LeadForm({
             </span>
             <p className="text-[14px] font-bold text-ink-900 tracking-[-0.015em]">자료 받으실 분</p>
           </div>
+        </div>
+      ) : showConditions ? (
+        /* 연금 폼인데 연금이 아닌 상품을 고른 경우 — 왜 칸이 사라졌는지 밝힙니다 */
+        <div className="mb-7">
+          <div className="bg-surface border border-border rounded-2xl px-5 py-4">
+            <p className="text-[13.5px] text-ink-700 leading-[1.75] tracking-[-0.01em]">
+              상속 종신보험은 연금처럼 매달 받는 상품이 아닙니다. 그래서 개시 나이·납입기간
+              같은 연금 조건은 받지 않습니다. 보장 금액과 납입 방법은 상담에서 안내드립니다.
+            </p>
+          </div>
+          <p className="text-[13px] font-bold text-ink-900 tracking-[-0.015em] mt-6 mb-3.5">
+            자료 받으실 분
+          </p>
         </div>
       ) : (
         <p className="text-[14px] text-ink-700 leading-[1.7] tracking-[-0.01em] mb-6">
@@ -323,7 +346,7 @@ export default function LeadForm({
 
       <div id="field-agreed">
         <ConsentFields
-          showPension={showConditions}
+          showPension={conditionsOn}
           privacyAgreed={agreed}
           onPrivacyChange={(v) => {
             setAgreed(v)
