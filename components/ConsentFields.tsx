@@ -68,7 +68,12 @@ export default function ConsentFields({
           >
             <Row label="목적">보험 상담 신청 접수 및 상담 연락</Row>
             <Row label="필수 항목">{COLLECTED.required.join(', ')}</Row>
-            <Row label="선택 항목">{COLLECTED.optional.join(', ')}</Row>
+            <Row label="선택 항목">
+              {COLLECTED.optional.join(', ')}
+              <span className="block text-ink-500 mt-0.5">
+                접수한 뒤에 여쭤보며, 쓰지 않고 넘어가셔도 됩니다.
+              </span>
+            </Row>
             <Row label="보유 기간">{RETENTION_TEXT}</Row>
             <Row label="거부 권리">{REFUSAL_NOTICE}</Row>
             <p className="pt-1">
