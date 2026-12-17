@@ -1,0 +1,132 @@
+import Link from 'next/link'
+import { Coins, FileSpreadsheet } from 'lucide-react'
+import LeadForm from '@/components/LeadForm'
+import ContactProcess from '@/components/ContactProcess'
+import ComplianceBadge from '@/components/ComplianceBadge'
+import { AGENT } from '@/lib/site-config'
+import { HERO_OFFER, conditionLine, heroNotices } from '@/lib/hero-offer'
+import { SAMPLE_IMAGES } from '@/lib/sample-preview'
+import { sampleImageExists } from '@/lib/sample-images.server'
+
+/**
+ * 최저보증 히어로.
+ *
+ * 수치가 다 채워졌을 때만 나갑니다 — app/page.tsx 의 heroOfferReady() 참고.
+ * 7% 와 '연단리 + 기간', 하단 고지는 반드시 같은 화면 안에 있어야 합니다.
+ * 고지를 접거나 글씨를 더 줄이지 마세요.
+ */
+export default function HeroOffer() {
+  const notices = heroNotices()
+  const thumb = SAMPLE_IMAGES[0]
+  const thumbReady = sampleImageExists(thumb.src)
+
+  return (
+    <section
+      className="pt-24 pb-12 md:pt-28 md:pb-16 px-5 md:px-6"
+      style={{
+        background:
+          'radial-gradient(ellipse 80% 55% at 50% -5%, rgba(194,65,12,0.30) 0%, #130D09 65%)',
+      }}
+    >
+      <div className="max-w-container mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-10 lg:gap-12 items-start">
+          {/* ── 왼쪽 ── */}
+          <div>
+            <span className="inline-flex items-center gap-2 bg-white/10 border border-white/15 text-white/70 text-[13px] font-semibold px-4 py-2 rounded-full mb-6">
+              <Coins className="w-3.5 h-3.5 text-primary" />
+              비과세 연금보험 · 최저보증
+            </span>
+
+            <h1 className="text-[30px] md:text-[42px] font-bold text-white leading-[1.2] tracking-[-0.04em] mb-3 text-balance">
+              연금기준금액 최저보증 연{' '}
+              <span className="text-primary">{HERO_OFFER.guaranteeRate}</span>
+              <br />
+              65세부터 받는 금액, 미리 보여드립니다
+            </h1>
+
+            {/* 조건 줄 — 제목에서 떼어놓지 마세요. 7% 만 남으면 과장이 됩니다. */}
+            <p className="text-[13px] md:text-[13.5px] text-white/55 leading-[1.7] tracking-[-0.01em] mb-5">
+              {conditionLine()}
+            </p>
+
+            <p className="text-[15.5px] md:text-[16.5px] text-white/60 leading-[1.75] tracking-[-0.015em] mb-6 max-w-[520px]">
+              조건(나이 · 월 납입 · 납입기간)을 남겨주시면 비교요약서로 정리해 보내드립니다.
+            </p>
+
+            <div className="max-w-[520px] mb-5">
+              <ContactProcess variant="compact" tone="dark" productSlug="pension-tax-free" />
+            </div>
+
+            <p className="text-[13.5px] text-white/45 tracking-[-0.01em]">
+              {AGENT.name} 설계사 · {AGENT.company}
+            </p>
+
+            <div className="mt-5">
+              <ComplianceBadge />
+            </div>
+          </div>
+
+          {/* ── 오른쪽 ── */}
+          <div className="lg:sticky lg:top-24">
+            {/* 받으실 자료 */}
+            <div className="flex items-center gap-3 bg-white/[0.06] border border-white/12 rounded-xl p-3 mb-3">
+              {thumbReady ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={thumb.src}
+                  alt={thumb.alt}
+                  className="w-10 h-[52px] object-cover object-top rounded-md border border-white/15 flex-shrink-0"
+                />
+              ) : (
+                <span className="w-10 h-[52px] rounded-md border border-dashed border-white/20 flex items-center justify-center flex-shrink-0">
+                  <FileSpreadsheet className="w-4 h-4 text-white/35" />
+                </span>
+              )}
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold text-primary tracking-[0.06em] mb-0.5">
+                  받으실 자료
+                </p>
+                <p className="text-[13.5px] text-white/70 leading-[1.5] tracking-[-0.01em]">
+                  고객님 비교요약서 · 5·7·10년납 비교
+                </p>
+              </div>
+            </div>
+
+            <LeadForm
+              defaultProduct="비과세 연금보험"
+              showProcess={false}
+              submitLabel="비교요약서 무료로 받기"
+            />
+          </div>
+        </div>
+
+        {/* ── 하단 고지 — 접지 않습니다 ── */}
+        <ul className="mt-10 pt-6 border-t border-white/10 space-y-1.5 max-w-[860px]">
+          {notices.map((t) => (
+            <li
+              key={t}
+              className="flex gap-2 text-[12px] md:text-[12.5px] text-white/40 leading-[1.7] tracking-[-0.01em]"
+            >
+              <span aria-hidden="true" className="flex-shrink-0 select-none">
+                ·
+              </span>
+              <span>{t}</span>
+            </li>
+          ))}
+          <li className="flex gap-2 text-[12px] md:text-[12.5px] text-white/40 leading-[1.7] tracking-[-0.01em]">
+            <span aria-hidden="true" className="flex-shrink-0 select-none">
+              ·
+            </span>
+            <span>
+              상품의 보장 내용 · 보험료 · 해지환급금은 상담 시{' '}
+              <Link href="/products/pension-tax-free" className="underline underline-offset-2 hover:text-white/60">
+                상품 안내
+              </Link>
+              와 상품설명서로 확인하셔야 합니다.
+            </span>
+          </li>
+        </ul>
+      </div>
+    </section>
+  )
+}

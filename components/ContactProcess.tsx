@@ -17,22 +17,36 @@ const ICONS = [UserCheck, Send, MessageCircle]
 export default function ContactProcess({
   variant = 'full',
   productSlug,
+  tone = 'light',
 }: {
   variant?: 'full' | 'compact'
   productSlug?: string
+  /** dark — 어두운 히어로 위에 올릴 때. 문구는 그대로, 색만 바뀝니다. */
+  tone?: 'light' | 'dark'
 }) {
   const list = steps(productSlug)
 
   if (variant === 'compact') {
+    const dark = tone === 'dark'
     return (
-      <div className="bg-surface-alt border border-border rounded-xl px-4 py-3 mb-5">
-        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-700 tracking-[-0.01em]">
-          <li className="font-semibold text-ink-900">신청</li>
-          <Arrow />
+      <div
+        className={
+          dark
+            ? 'bg-white/[0.06] border border-white/12 rounded-xl px-4 py-3'
+            : 'bg-surface-alt border border-border rounded-xl px-4 py-3 mb-5'
+        }
+      >
+        <ol
+          className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] tracking-[-0.01em] ${
+            dark ? 'text-white/60' : 'text-ink-700'
+          }`}
+        >
+          <li className={dark ? 'font-semibold text-white' : 'font-semibold text-ink-900'}>신청</li>
+          <Arrow dark={dark} />
           <li>
             <b className="text-primary font-semibold">{CONTACT_PROCESS.timing}</b> 먼저 인사·자료 발송
           </li>
-          <Arrow />
+          <Arrow dark={dark} />
           <li>통화·만남은 원하실 때만</li>
         </ol>
       </div>
@@ -113,9 +127,9 @@ export default function ContactProcess({
   )
 }
 
-function Arrow() {
+function Arrow({ dark = false }: { dark?: boolean }) {
   return (
-    <li aria-hidden="true" className="text-ink-400 select-none">
+    <li aria-hidden="true" className={`select-none ${dark ? 'text-white/30' : 'text-ink-400'}`}>
       ›
     </li>
   )

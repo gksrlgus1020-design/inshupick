@@ -37,7 +37,17 @@ function validPhone(v: string) {
   return /^010\d{8}$/.test(v.replace(/\D/g, ''))
 }
 
-export default function LeadForm({ defaultProduct }: { defaultProduct?: string }) {
+export default function LeadForm({
+  defaultProduct,
+  showProcess = true,
+  submitLabel = '상담 신청',
+}: {
+  defaultProduct?: string
+  /** 제출 버튼 문구. 받는 자료를 앞세우고 싶을 때만 바꾸세요. */
+  submitLabel?: string
+  /** 3단계 안내를 폼 밖에서 이미 보여주고 있으면 false. 한 화면에 두 번 나오지 않게. */
+  showProcess?: boolean
+}) {
   const router = useRouter()
 
   const [name, setName] = useState('')
@@ -128,7 +138,7 @@ export default function LeadForm({ defaultProduct }: { defaultProduct?: string }
       noValidate
       className="bg-white border border-border rounded-2xl p-6 md:p-8 shadow-card"
     >
-      <ContactProcess variant="compact" />
+      {showProcess && <ContactProcess variant="compact" />}
 
       <p className="text-[14px] text-ink-700 leading-[1.7] tracking-[-0.01em] mb-6">
         아래 네 가지만 알려주시면 접수됩니다. 더 자세한 내용은 접수한 뒤에 여쭤볼게요.
@@ -230,7 +240,7 @@ export default function LeadForm({ defaultProduct }: { defaultProduct?: string }
         disabled={submitting}
         className="w-full h-[56px] bg-primary text-white rounded-[10px] font-bold text-[17px] hover:bg-primary-hover disabled:opacity-50 transition-colors"
       >
-        {submitting ? '보내는 중…' : '상담 신청'}
+        {submitting ? '보내는 중…' : submitLabel}
       </button>
 
       <p className="text-[13px] text-ink-500 text-center mt-4 tracking-[-0.01em]">

@@ -5,7 +5,11 @@ import { getAllPosts } from '@/lib/blog'
 import { FadeIn } from '@/components/ui/fade-in'
 import RiskNotice from '@/components/RiskNotice'
 import ContactProcess from '@/components/ContactProcess'
+import ComplianceBadge from '@/components/ComplianceBadge'
+import HeroOffer from '@/components/HeroOffer'
+import SamplePreview from '@/components/SamplePreview'
 import FAQ from '@/components/FAQ'
+import { heroOfferReady } from '@/lib/hero-offer'
 import { AGENT } from '@/lib/site-config'
 import { PRODUCT_GROUPS, COMMON_RISKS, productsByGroup } from '@/lib/products'
 
@@ -34,19 +38,20 @@ const REASONS = [
   },
 ]
 
-const PROCESS = [
-  { num: '01', title: '상담 신청', desc: '관심 상품과 연락처만 남겨 주시면 됩니다.' },
-  { num: '02', title: '상황부터 듣습니다', desc: '지금 자산 구성과 목적을 먼저 여쭙습니다. 상품 얘기는 그다음입니다.' },
-  { num: '03', title: '여러 회사를 비교', desc: '특정 보험사 소속이 아니라서 한 상품을 밀 이유가 없습니다.' },
-  { num: '04', title: '결정은 고객이', desc: '유의사항까지 알려드립니다. 안 맞으면 안 맞는다고 말씀드립니다.' },
-]
-
 export default function HomePage() {
   const posts = getAllPosts().slice(0, 3)
 
   return (
     <>
-      {/* ── 히어로 ── */}
+      {/* ──────────────────────────────────────────────────────────────
+          히어로.
+
+          최저보증 수치(기간·기준일)가 다 채워지면 HeroOffer 가 나가고,
+          하나라도 비어 있으면 아래 기존 히어로가 그대로 나갑니다.
+          7% 만 띄우고 조건을 빼는 상태가 생기지 않게 하려는 장치입니다.
+          → lib/hero-offer.ts
+         ────────────────────────────────────────────────────────────── */}
+      {heroOfferReady() ? <HeroOffer /> : (
       <section
         className="pt-24 pb-20 md:pt-28 md:pb-24 px-5 md:px-6"
         style={{ background: 'radial-gradient(ellipse 80% 55% at 50% -5%, rgba(194,65,12,0.30) 0%, #130D09 65%)' }}
@@ -88,14 +93,9 @@ export default function HomePage() {
                 </Link>
               </div>
 
-              {/* 심의필 뱃지 */}
+              {/* 심의필 뱃지 — 지우거나 옮기지 마세요 */}
               <div className="mt-6">
-                <span className="inline-flex items-center gap-1.5 bg-white/[0.06] border border-white/10 text-white/40 text-[11px] font-medium px-3 py-1.5 rounded-full tracking-[-0.01em]">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary/70 flex-shrink-0">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  </svg>
-                  영진에셋 준법감시 심의필 제2026-581호
-                </span>
+                <ComplianceBadge />
               </div>
             </div>
           </FadeIn>
@@ -119,6 +119,7 @@ export default function HomePage() {
           </FadeIn>
         </div>
       </section>
+      )}
 
       {/* ── 취급 상품 ── */}
       <section id="products" className="bg-surface py-16 md:py-24 px-5 md:px-6 scroll-mt-20">
@@ -197,31 +198,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── 상담 프로세스 ── */}
+      {/* ──────────────────────────────────────────────────────────────
+          설계사 소개 · 공통 유의사항.
+
+          4단계 '상담 프로세스' 카드는 여기서 뺐습니다.
+          ContactProcess 3단계와 내용이 겹쳐서 같은 페이지에 두 번 나왔습니다.
+          (/consult 에는 4단계가 그대로 있습니다)
+         ────────────────────────────────────────────────────────────── */}
       <section className="py-16 md:py-24 bg-surface px-5 md:px-6">
         <div className="max-w-container mx-auto">
-          <FadeIn>
-            <p className="text-[13px] font-bold text-primary uppercase mb-3">HOW IT WORKS</p>
-            <h2 className="text-[26px] lg:text-[36px] font-bold text-ink-900 tracking-[-0.025em] mb-10">상담 프로세스</h2>
-          </FadeIn>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {PROCESS.map((s, i) => (
-              <FadeIn key={s.num} delay={i * 80}>
-                <div className="bg-white border border-border rounded-2xl p-6 relative overflow-hidden hover:border-primary/30 hover:shadow-card transition-all">
-                  <span className="absolute -top-3 -right-2 text-[88px] font-bold text-ink-900/[0.04] leading-none select-none pointer-events-none">
-                    {s.num}
-                  </span>
-                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-[12px] font-bold text-primary mb-5">
-                    {s.num}
-                  </span>
-                  <h3 className="text-[18px] font-semibold text-ink-900 tracking-[-0.02em] mb-2">{s.title}</h3>
-                  <p className="text-[14px] text-ink-700 leading-[1.7] tracking-[-0.01em]">{s.desc}</p>
-                </div>
-              </FadeIn>
-            ))}
-          </div>
-
           {/* 설계사 프로필 */}
           <FadeIn delay={320}>
             <div className="mt-4 bg-white border border-border rounded-2xl p-6 md:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-5 shadow-card">
@@ -292,6 +277,8 @@ export default function HomePage() {
       )}
 
       <FAQ />
+
+      <SamplePreview />
 
       <ContactProcess variant="full" />
 
