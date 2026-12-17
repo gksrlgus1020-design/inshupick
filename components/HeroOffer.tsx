@@ -96,8 +96,9 @@ export default function HeroOffer() {
                   className="w-10 h-[52px] object-cover object-top rounded-md border border-white/20 flex-shrink-0"
                 />
               ) : (
-                <span className="w-10 h-[52px] rounded-md border border-dashed border-white/25 flex items-center justify-center flex-shrink-0">
-                  <FileSpreadsheet className="w-4 h-4 text-white/40" />
+                /* 예시 이미지가 아직 없을 때 — 비어 보이지 않게 아이콘 칩으로 */
+                <span className="w-10 h-10 rounded-lg bg-primary/20 border border-primary/35 flex items-center justify-center flex-shrink-0">
+                  <FileSpreadsheet className="w-[18px] h-[18px] text-primary-light" />
                 </span>
               )}
               <div className="min-w-0">
