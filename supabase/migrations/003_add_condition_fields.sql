@@ -1,4 +1,4 @@
--- 히어로 조건 입력(성별·연령대·월 납입·납입기간·연금 개시 나이)을 담을 컬럼.
+-- 히어로 조건 입력(성별·출생연도·월 납입·납입기간·연금 개시 나이)을 담을 컬럼.
 --
 -- ⚠️ 운영 DB 에 적용하기 전에 002_add_consent_fields.sql 을 먼저 실행하세요.
 --
@@ -11,13 +11,15 @@
 
 ALTER TABLE public.consultations
   ADD COLUMN IF NOT EXISTS gender        text,
+  ADD COLUMN IF NOT EXISTS birth_year    text,
   ADD COLUMN IF NOT EXISTS age_band      text,
   ADD COLUMN IF NOT EXISTS premium_band  text,
   ADD COLUMN IF NOT EXISTS pay_years     text,
   ADD COLUMN IF NOT EXISTS start_age     text;
 
 COMMENT ON COLUMN public.consultations.gender       IS '남자 | 여자';
-COMMENT ON COLUMN public.consultations.age_band     IS '5세 단위 연령대';
+COMMENT ON COLUMN public.consultations.birth_year   IS '출생연도 네 자리 (1단계 연금 조건)';
+COMMENT ON COLUMN public.consultations.age_band     IS '연령대 (2단계 선택 정보)';
 COMMENT ON COLUMN public.consultations.premium_band IS '희망 월 납입액';
 COMMENT ON COLUMN public.consultations.pay_years    IS '납입기간 (5·7·10·12·15·20년)';
-COMMENT ON COLUMN public.consultations.start_age    IS '연금 개시 희망 나이';
+COMMENT ON COLUMN public.consultations.start_age    IS '연금 개시 희망 나이 (60~75세)';

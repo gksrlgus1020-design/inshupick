@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { ArrowRight, Check } from 'lucide-react'
 import { PRODUCTS } from '@/lib/products'
 import ConsentFields from './ConsentFields'
 import ContactProcess from './ContactProcess'
 import {
-  GENDERS, AGE_BANDS, PREMIUMS, PAY_YEARS, START_AGES, DEFAULTS,
+  GENDERS, PREMIUMS, PAY_YEARS, START_AGES, DEFAULTS,
+  birthYearMax, BIRTH_YEAR_MIN, validBirthYear,
 } from '@/lib/lead-conditions'
 
 /**
@@ -61,7 +63,7 @@ export default function LeadForm({
   const [contact, setContact] = useState<Contact>(null)
   const [product, setProduct] = useState<string>(defaultProduct ?? '')
   const [gender, setGender] = useState('')
-  const [ageBand, setAgeBand] = useState('')
+  const [birthYear, setBirthYear] = useState('')
   const [premium, setPremium] = useState<string>(DEFAULTS.premium)
   const [payYears, setPayYears] = useState<string>(DEFAULTS.payYears)
   const [startAge, setStartAge] = useState<string>(DEFAULTS.startAge)
@@ -101,7 +103,8 @@ export default function LeadForm({
     if (!product) next.product = '관심 있는 상품을 골라 주세요.'
     if (showConditions) {
       if (!gender) next.gender = '성별을 골라 주세요.'
-      if (!ageBand) next.ageBand = '연령대를 골라 주세요.'
+      if (!validBirthYear(birthYear))
+        next.birthYear = `태어난 해를 네 자리로 적어 주세요. (${BIRTH_YEAR_MIN}~${birthYearMax()})`
     }
     if (!agreed) next.agreed = '개인정보 수집·이용에 동의해 주세요. (필수)'
 
@@ -130,7 +133,7 @@ export default function LeadForm({
           ...(showConditions
             ? {
                 gender,
-                age_band: ageBand,
+                birth_year: birthYear,
                 premium_band: premium,
                 pay_years: payYears,
                 start_age: startAge,
@@ -156,7 +159,9 @@ export default function LeadForm({
           // 1단계에서 이미 받은 항목은 2단계에서 다시 묻지 않습니다.
           conditions: showConditions,
           summary: showConditions
-            ? [gender, ageBand, `월 ${premium}`, `${payYears}납`, `${startAge} 개시`].join(' · ')
+            ? [gender, `${birthYear}년생`, `월 ${premium}`, `${payYears}납`, `${startAge} 개시`].join(
+                ' · ',
+              )
             : null,
         }),
       )
@@ -175,55 +180,66 @@ export default function LeadForm({
     <form
       onSubmit={submit}
       noValidate
-      className="bg-white border border-border rounded-2xl p-6 md:p-8 shadow-card"
+      className="bg-white border border-border rounded-[22px] p-6 md:p-7 shadow-[0_20px_50px_-24px_rgba(19,13,9,0.45)]"
     >
       {showProcess && <ContactProcess variant="compact" />}
 
       {showConditions ? (
-        <div className="mb-6">
-          <p className="text-[13px] font-semibold text-ink-900 tracking-[-0.01em] mb-1">
-            내 조건 넣기
-          </p>
-          <p className="text-[12.5px] text-ink-500 tracking-[-0.01em] mb-4">
-            밑줄 친 곳을 눌러 바꿔 보세요. 결과는 비교요약서로 보내드립니다.
-          </p>
-
-          <p
-            id="field-gender"
-            className="text-[17px] md:text-[18px] text-ink-900 leading-[2.1] tracking-[-0.02em]"
-          >
-            <Pick value={gender} onChange={(v) => { setGender(v); clearError('gender') }}
-              options={GENDERS} placeholder="성별" invalid={Boolean(errors.gender)} />
-            ,{' '}
-            <span id="field-ageBand">
-              <Pick value={ageBand} onChange={(v) => { setAgeBand(v); clearError('ageBand') }}
-                options={AGE_BANDS} placeholder="연령대" invalid={Boolean(errors.ageBand)} />
+        <div className="mb-7">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="w-5 h-5 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center flex-shrink-0">
+              1
             </span>
-            이고
-            <br />
-            매달{' '}
-            <Pick value={premium} onChange={setPremium} options={PREMIUMS} />
-            씩{' '}
-            <Pick value={payYears} onChange={setPayYears} options={PAY_YEARS} />
-            {' '}내고
-            <br />
-            <Pick value={startAge} onChange={setStartAge} options={START_AGES} />
-            부터 받으면
+            <p className="text-[14px] font-bold text-ink-900 tracking-[-0.015em]">내 조건 넣기</p>
+          </div>
+          <p className="text-[12.5px] text-ink-500 tracking-[-0.01em] mb-3.5 pl-7">
+            밑줄 친 곳을 눌러 바꿔 보세요.
           </p>
 
-          {(errors.gender || errors.ageBand) && (
-            <p className="text-[12.5px] text-red-600 mt-2 tracking-[-0.01em]">
-              {errors.gender || errors.ageBand}
+          <div className="bg-surface-tint border border-primary/15 rounded-2xl px-5 py-5">
+            <p
+              id="field-gender"
+              className="text-[17px] md:text-[18px] text-ink-900 leading-[2.2] tracking-[-0.02em]"
+            >
+              <Pick value={gender} onChange={(v) => { setGender(v); clearError('gender') }}
+                options={GENDERS} placeholder="성별" invalid={Boolean(errors.gender)} />
+              ,{' '}
+              <span id="field-birthYear">
+                <YearInput
+                  value={birthYear}
+                  onChange={(v) => { setBirthYear(v); clearError('birthYear') }}
+                  invalid={Boolean(errors.birthYear)}
+                />
+              </span>
+              년생이고
+              <br />
+              매달{' '}
+              <Pick value={premium} onChange={setPremium} options={PREMIUMS} />
+              씩{' '}
+              <Pick value={payYears} onChange={setPayYears} options={PAY_YEARS} />
+              {' '}내고
+              <br />
+              <Pick value={startAge} onChange={setStartAge} options={START_AGES} />
+              부터 받으면
             </p>
-          )}
+
+            {(errors.gender || errors.birthYear) && (
+              <p role="alert" className="text-[12.5px] text-red-600 mt-3 tracking-[-0.01em]">
+                {errors.gender || errors.birthYear}
+              </p>
+            )}
+          </div>
 
           <p className="text-[12px] text-ink-500 leading-[1.7] tracking-[-0.01em] mt-3">
             금액은 화면에서 계산하지 않습니다. 넣으신 조건으로 설계사가 직접 뽑아 보내드립니다.
           </p>
 
-          <p className="text-[13px] font-semibold text-ink-900 tracking-[-0.01em] mt-7 mb-3">
-            자료 받으실 분
-          </p>
+          <div className="flex items-center gap-2 mt-7 mb-3.5">
+            <span className="w-5 h-5 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center flex-shrink-0">
+              2
+            </span>
+            <p className="text-[14px] font-bold text-ink-900 tracking-[-0.015em]">자료 받으실 분</p>
+          </div>
         </div>
       ) : (
         <p className="text-[14px] text-ink-700 leading-[1.7] tracking-[-0.01em] mb-6">
@@ -326,14 +342,29 @@ export default function LeadForm({
       <button
         type="submit"
         disabled={submitting}
-        className="w-full h-[56px] bg-primary text-white rounded-[10px] font-bold text-[17px] hover:bg-primary-hover disabled:opacity-50 transition-colors"
+        className="group w-full h-[58px] rounded-xl font-bold text-[17px] text-white tracking-[-0.02em] bg-gradient-to-b from-[#D4500F] to-primary shadow-[0_12px_28px_-10px_rgba(194,65,12,0.75)] hover:from-primary hover:to-primary-hover disabled:opacity-50 disabled:shadow-none transition-all flex items-center justify-center gap-2"
       >
-        {submitting ? '보내는 중…' : submitLabel}
+        {submitting ? (
+          '보내는 중…'
+        ) : (
+          <>
+            {submitLabel}
+            <ArrowRight className="w-[18px] h-[18px] transition-transform group-hover:translate-x-0.5" />
+          </>
+        )}
       </button>
 
-      <p className="text-[13px] text-ink-500 text-center mt-4 tracking-[-0.01em]">
-        무료 · 가입 강요 없음 · 선택은 항상 고객이
-      </p>
+      <ul className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 mt-4">
+        {['무료', '가입 강요 없음', '선택은 항상 고객이'].map((t) => (
+          <li
+            key={t}
+            className="flex items-center gap-1 text-[12.5px] text-ink-500 tracking-[-0.01em]"
+          >
+            <Check className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+            {t}
+          </li>
+        ))}
+      </ul>
     </form>
   )
 }
@@ -341,8 +372,10 @@ export default function LeadForm({
 /* ── 조각 ──────────────────────────────────────────────── */
 
 const input = (err?: string) =>
-  `w-full h-[52px] px-4 rounded-[10px] border bg-surface text-[16px] text-ink-900 placeholder:text-ink-400 focus:outline-none transition-colors ${
-    err ? 'border-primary' : 'border-border focus:border-primary'
+  `w-full h-[54px] px-4 rounded-xl border bg-surface text-[16px] text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-4 transition-all ${
+    err
+      ? 'border-primary ring-4 ring-primary/10'
+      : 'border-border focus:border-primary focus:ring-primary/10 focus:bg-white'
   }`
 
 function Field({
@@ -389,10 +422,10 @@ function Choice({
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`h-[48px] px-4 rounded-[10px] border text-[15px] font-medium tracking-[-0.01em] transition-colors ${
+      className={`h-[50px] px-4 rounded-xl border text-[15px] tracking-[-0.01em] transition-all ${
         on
-          ? 'bg-primary border-primary text-white'
-          : 'bg-surface border-border text-ink-700 hover:border-primary/40'
+          ? 'bg-primary border-primary text-white font-semibold shadow-[0_6px_16px_-6px_rgba(194,65,12,0.8)]'
+          : 'bg-surface border-border text-ink-700 font-medium hover:border-primary/45 hover:bg-white'
       }`}
     >
       {children}
@@ -421,7 +454,7 @@ function Pick({
         onChange={(e) => onChange(e.target.value)}
         aria-label={placeholder ?? value}
         aria-invalid={invalid}
-        className={`appearance-none bg-transparent font-bold pr-5 pb-0.5 border-b-2 cursor-pointer focus:outline-none focus:border-primary-hover ${
+        className={`appearance-none bg-transparent font-bold pr-5 pb-1 border-b-2 cursor-pointer rounded-none focus:outline-none focus:border-primary-hover hover:opacity-80 transition-opacity ${
           invalid
             ? 'border-red-500 text-red-600'
             : value
@@ -447,5 +480,36 @@ function Pick({
         ▾
       </span>
     </span>
+  )
+}
+
+/** 문장 안에 들어가는 밑줄 연도 입력칸. 네 자리 숫자만 받습니다. */
+function YearInput({
+  value,
+  onChange,
+  invalid = false,
+}: {
+  value: string
+  onChange: (v: string) => void
+  invalid?: boolean
+}) {
+  return (
+    <input
+      value={value}
+      onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 4))}
+      type="text"
+      inputMode="numeric"
+      maxLength={4}
+      placeholder={String(BIRTH_YEAR_MIN + 60)}
+      aria-label="태어난 해"
+      aria-invalid={invalid}
+      className={`w-[5ch] bg-transparent font-bold text-center pb-1 border-b-2 rounded-none focus:outline-none focus:border-primary-hover placeholder:font-normal placeholder:text-ink-400 transition-colors ${
+        invalid
+          ? 'border-red-500 text-red-600'
+          : value
+            ? 'border-primary text-primary'
+            : 'border-ink-400 text-ink-900'
+      }`}
+    />
   )
 }

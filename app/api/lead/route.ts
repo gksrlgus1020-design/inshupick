@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase'
 import { sendTelegramNotification, formatAssetMessage } from '@/lib/telegram'
 import { PRODUCTS } from '@/lib/products'
-import { GENDERS, AGE_BANDS, PREMIUMS, PAY_YEARS, START_AGES } from '@/lib/lead-conditions'
+import {
+  GENDERS, AGE_BANDS, PREMIUMS, PAY_YEARS, START_AGES, validBirthYear,
+} from '@/lib/lead-conditions'
 
 /**
  * 상담 신청 접수.
@@ -40,7 +42,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json()
     const {
       name, phone, product, goal, age_band, budget_band,
-      gender, premium_band, pay_years, start_age,
+      gender, birth_year, premium_band, pay_years, start_age,
       contact_method, message,
       consent_marketing,
       utm_source, utm_medium, utm_campaign, utm_content,
@@ -76,6 +78,11 @@ export async function POST(req: NextRequest) {
       typeof v === 'string' && allowed.has(v) ? v : null
 
     const genderClean = pick(gender, ALLOWED_GENDER)
+    // 출생연도는 네 자리 숫자이고 범위 안일 때만 받는다
+    const birthYearClean =
+      typeof birth_year === 'string' && validBirthYear(birth_year.trim())
+        ? birth_year.trim()
+        : null
     const premiumClean = pick(premium_band, ALLOWED_PREMIUM)
     const payYearsClean = pick(pay_years, ALLOWED_PAY_YEARS)
     const startAgeClean = pick(start_age, ALLOWED_START_AGE)
@@ -87,6 +94,7 @@ export async function POST(req: NextRequest) {
     const detail = [
       goalClean ? `목적: ${goalClean}` : null,
       genderClean ? `성별: ${genderClean}` : null,
+      birthYearClean ? `출생연도: ${birthYearClean}년생` : null,
       ageClean ? `연령대: ${ageClean}` : null,
       premiumClean ? `월 납입: ${premiumClean}` : null,
       payYearsClean ? `납입기간: ${payYearsClean}` : null,
@@ -116,6 +124,7 @@ export async function POST(req: NextRequest) {
     // 종신 등 조건을 안 받는 폼에서는 전부 null 로 들어갑니다.
     const conditionRow = {
       gender: genderClean,
+      birth_year: birthYearClean,
       age_band: ageClean,
       premium_band: premiumClean,
       pay_years: payYearsClean,

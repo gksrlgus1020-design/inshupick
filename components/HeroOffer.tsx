@@ -64,35 +64,41 @@ export default function HeroOffer() {
 
           {/* ── 신청 카드 (모바일 2번) ── */}
           <div className="order-2 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24">
-            <div className="flex items-center gap-3 bg-white/[0.06] border border-white/12 rounded-xl p-3 mb-3">
+            {/* 카드 위 리본 — 무엇을 받는지 먼저 보여줍니다 */}
+            <div className="relative flex items-center gap-3 bg-white/[0.07] border border-white/15 border-b-0 rounded-t-[22px] px-5 pt-4 pb-7 -mb-4">
               {thumbReady ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={thumb.src}
                   alt={thumb.alt}
-                  className="w-10 h-[52px] object-cover object-top rounded-md border border-white/15 flex-shrink-0"
+                  className="w-10 h-[52px] object-cover object-top rounded-md border border-white/20 flex-shrink-0"
                 />
               ) : (
-                <span className="w-10 h-[52px] rounded-md border border-dashed border-white/20 flex items-center justify-center flex-shrink-0">
-                  <FileSpreadsheet className="w-4 h-4 text-white/35" />
+                <span className="w-10 h-[52px] rounded-md border border-dashed border-white/25 flex items-center justify-center flex-shrink-0">
+                  <FileSpreadsheet className="w-4 h-4 text-white/40" />
                 </span>
               )}
               <div className="min-w-0">
                 <p className="text-[11px] font-bold text-primary tracking-[0.06em] mb-0.5">
                   받으실 자료
                 </p>
-                <p className="text-[13.5px] text-white/70 leading-[1.5] tracking-[-0.01em]">
+                <p className="text-[13.5px] text-white/75 leading-[1.5] tracking-[-0.01em]">
                   고객님 비교요약서 · 납입기간별 비교
                 </p>
               </div>
+              <span className="ml-auto flex-shrink-0 bg-primary text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
+                무료
+              </span>
             </div>
 
-            <LeadForm
-              defaultProduct="비과세 연금보험"
-              showProcess={false}
-              showConditions
-              submitLabel="비교요약서 무료로 받기"
-            />
+            <div className="relative">
+              <LeadForm
+                defaultProduct="비과세 연금보험"
+                showProcess={false}
+                showConditions
+                submitLabel="비교요약서 무료로 받기"
+              />
+            </div>
           </div>
 
           {/* ── 계산서 예시 · 연락 안내 · 심의필 (모바일 3번) ── */}
