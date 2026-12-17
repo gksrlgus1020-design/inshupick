@@ -220,128 +220,124 @@ export default function LeadForm({
       className="bg-white border border-border rounded-[22px] p-6 md:p-7 shadow-[0_20px_50px_-24px_rgba(19,13,9,0.45)]"
     >
       {showProcess && <ContactProcess variant="compact" />}
-
       {conditionsOn ? (
         <div className="mb-7">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="w-5 h-5 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center flex-shrink-0">
-              1
-            </span>
-            <p className="text-[14px] font-bold text-ink-900 tracking-[-0.015em]">내 조건 넣기</p>
-          </div>
-          <p className="text-[12.5px] text-ink-500 tracking-[-0.01em] mb-3.5 pl-7">
-            밑줄 친 곳을 눌러 바꿔 보세요.
-          </p>
+          <StepTitle n={1} title="내 조건 넣기">
+            아래를 눌러 내 조건으로 바꿔 보세요.
+          </StepTitle>
 
-          <div className="bg-surface-tint border border-primary/15 rounded-2xl px-5 py-5">
-            <p
-              id="field-gender"
-              className="text-[17px] md:text-[18px] text-ink-900 leading-[2.2] tracking-[-0.02em]"
-            >
-              <Pick value={gender} onChange={(v) => { setGender(v); clearError('gender') }}
-                options={GENDERS} placeholder="성별" invalid={Boolean(errors.gender)} />
-              ,{' '}
-              <span id="field-birthYear">
-                <YearInput
-                  value={birthYear}
-                  onChange={(v) => { setBirthYear(v); clearError('birthYear') }}
-                  invalid={Boolean(errors.birthYear)}
-                />
+          <div className="bg-surface-tint border border-primary/15 rounded-2xl px-4 py-1 md:px-5">
+            <Row id="field-gender" label="성별" error={errors.gender}>
+              <div className="grid grid-cols-2 gap-2 max-w-[220px]">
+                {GENDERS.map((g) => (
+                  <Pill key={g} on={gender === g}
+                    onClick={() => { setGender(g); clearError('gender') }}>
+                    {g}
+                  </Pill>
+                ))}
+              </div>
+            </Row>
+
+            <Row id="field-birthYear" label="태어난 해" error={errors.birthYear}>
+              <span className="inline-flex items-baseline gap-1.5">
+                <Num value={birthYear} onChange={(v) => { setBirthYear(v); clearError('birthYear') }}
+                  len={4} ph={String(BIRTH_YEAR_MIN + 60)} invalid={Boolean(errors.birthYear)} />
+                <span className="text-[14px] text-ink-500">년생</span>
               </span>
-              년생이고
-              <br />
-              매달{' '}
-              <Pick value={premium} onChange={setPremium} options={PREMIUMS} />
-              씩{' '}
-              <Pick value={payYears} onChange={setPayYears} options={PAY_YEARS} />
-              {' '}내고
-              <br />
-              <Pick value={startAge} onChange={setStartAge} options={START_AGES} />
-              부터 받으면
-            </p>
+            </Row>
 
-            {(errors.gender || errors.birthYear) && (
-              <p role="alert" className="text-[12.5px] text-red-600 mt-3 tracking-[-0.01em]">
-                {errors.gender || errors.birthYear}
-              </p>
-            )}
+            <Row label="매달 내실 금액">
+              <div className="grid grid-cols-3 gap-2">
+                {PREMIUMS.map((v) => (
+                  <Pill key={v} on={premium === v} onClick={() => setPremium(v)}>
+                    {v}
+                  </Pill>
+                ))}
+              </div>
+            </Row>
+
+            <Row label="몇 년 동안">
+              <div className="grid grid-cols-3 gap-2">
+                {PAY_YEARS.map((v) => (
+                  <Pill key={v} on={payYears === v} onClick={() => setPayYears(v)}>
+                    {v}
+                  </Pill>
+                ))}
+              </div>
+            </Row>
+
+            <Row label="연금 받기 시작" last>
+              <Stepper
+                options={START_AGES}
+                value={startAge}
+                onChange={setStartAge}
+                hint={`${START_AGES[0]} ~ ${START_AGES[START_AGES.length - 1]}`}
+              />
+            </Row>
           </div>
 
-          <p className="text-[12px] text-ink-500 leading-[1.7] tracking-[-0.01em] mt-3">
+          <p className="text-[12.5px] text-ink-700 leading-[1.7] tracking-[-0.01em] mt-3 px-1">
+            <b className="font-semibold text-ink-900">
+              {[gender || '성별', birthYear ? `${birthYear}년생` : '태어난 해'].join(' · ')}
+            </b>
+            {` · 매달 ${premium}씩 ${payYears} · ${startAge}부터`}
+          </p>
+          <p className="text-[12px] text-ink-500 leading-[1.7] tracking-[-0.01em] mt-1.5 px-1">
             금액은 화면에서 계산하지 않습니다. 넣으신 조건으로 설계사가 직접 뽑아 보내드립니다.
           </p>
 
-          <div className="flex items-center gap-2 mt-7 mb-3.5">
-            <span className="w-5 h-5 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center flex-shrink-0">
-              2
-            </span>
-            <p className="text-[14px] font-bold text-ink-900 tracking-[-0.015em]">자료 받으실 분</p>
-          </div>
+          <StepTitle n={2} title="자료 받으실 분" className="mt-7 mb-3.5" />
         </div>
       ) : lifeOn ? (
         /* 상속 종신 — 연금과 다른 칸을 받습니다. 개시 나이·납입기간은 묻지 않습니다. */
         <div className="mb-7">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="w-5 h-5 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center flex-shrink-0">
-              1
-            </span>
-            <p className="text-[14px] font-bold text-ink-900 tracking-[-0.015em]">내 조건 넣기</p>
-          </div>
-          <p className="text-[12.5px] text-ink-500 tracking-[-0.01em] mb-3.5 pl-7">
+          <StepTitle n={1} title="내 조건 넣기">
             종신은 매달 받는 상품이 아니라, 남기실 금액을 정하는 상품입니다.
-          </p>
+          </StepTitle>
 
-          <div className="bg-surface-tint border border-primary/15 rounded-2xl px-5 py-5">
-            <p
-              id="field-gender"
-              className="text-[17px] md:text-[18px] text-ink-900 leading-[2.2] tracking-[-0.02em]"
-            >
-              <Pick value={gender} onChange={(v) => { setGender(v); clearError('gender') }}
-                options={GENDERS} placeholder="성별" invalid={Boolean(errors.gender)} />
-              ,{' '}
-              <span id="field-birthDate" className="whitespace-nowrap">
+          <div className="bg-surface-tint border border-primary/15 rounded-2xl px-4 py-1 md:px-5">
+            <Row id="field-gender" label="성별" error={errors.gender}>
+              <div className="grid grid-cols-2 gap-2 max-w-[220px]">
+                {GENDERS.map((g) => (
+                  <Pill key={g} on={gender === g}
+                    onClick={() => { setGender(g); clearError('gender') }}>
+                    {g}
+                  </Pill>
+                ))}
+              </div>
+            </Row>
+
+            <Row id="field-birthDate" label="생년월일" error={errors.birthDate}>
+              <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
                 <Num value={bY} onChange={(v) => { setBY(v); clearError('birthDate') }}
                   len={4} ph="1980" invalid={Boolean(errors.birthDate)} />
-                년{' '}
+                <span className="text-[14px] text-ink-500">년</span>
                 <Num value={bM} onChange={(v) => { setBM(v); clearError('birthDate') }}
                   len={2} ph="01" invalid={Boolean(errors.birthDate)} />
-                월{' '}
+                <span className="text-[14px] text-ink-500">월</span>
                 <Num value={bD} onChange={(v) => { setBD(v); clearError('birthDate') }}
                   len={2} ph="01" invalid={Boolean(errors.birthDate)} />
-                일생
+                <span className="text-[14px] text-ink-500">일</span>
               </span>
-            </p>
+            </Row>
 
-            {(errors.gender || errors.birthDate) && (
-              <p role="alert" className="text-[12.5px] text-red-600 mt-3 tracking-[-0.01em]">
-                {errors.gender || errors.birthDate}
-              </p>
-            )}
-
-            <div id="field-benefit" className="mt-6 pt-5 border-t border-primary/15">
-              <p className="text-[14px] font-semibold text-ink-900 tracking-[-0.015em] mb-3">
-                남기고 싶은 사망보험금
-              </p>
+            <Row id="field-benefit" label="남기고 싶은 사망보험금" error={errors.benefit} last>
               <div className="grid grid-cols-2 gap-2">
                 {DEATH_BENEFITS.map((b) => (
-                  <Choice
-                    key={b}
-                    on={benefit === b}
-                    onClick={() => { setBenefit(b); clearError('benefit') }}
-                  >
+                  <Pill key={b} on={benefit === b}
+                    onClick={() => { setBenefit(b); clearError('benefit') }}>
                     {b}
-                  </Choice>
+                  </Pill>
                 ))}
                 <div className="col-span-2">
-                  <Choice
+                  <Pill
                     on={benefit === DEATH_BENEFIT_CUSTOM}
                     onClick={() => { setBenefit(DEATH_BENEFIT_CUSTOM); clearError('benefit') }}
                   >
                     {DEATH_BENEFIT_CUSTOM}
-                  </Choice>
+                  </Pill>
                 </div>
               </div>
-
               {benefit === DEATH_BENEFIT_CUSTOM && (
                 <input
                   value={benefitCustom}
@@ -353,25 +349,14 @@ export default function LeadForm({
                   className={`${input(errors.benefit)} mt-2`}
                 />
               )}
-
-              {errors.benefit && (
-                <p role="alert" className="text-[12.5px] text-red-600 mt-2 tracking-[-0.01em]">
-                  {errors.benefit}
-                </p>
-              )}
-            </div>
+            </Row>
           </div>
 
-          <p className="text-[12px] text-ink-500 leading-[1.7] tracking-[-0.01em] mt-3">
+          <p className="text-[12px] text-ink-500 leading-[1.7] tracking-[-0.01em] mt-3 px-1">
             보험료는 화면에서 계산하지 않습니다. 넣으신 조건으로 설계사가 직접 뽑아 보내드립니다.
           </p>
 
-          <div className="flex items-center gap-2 mt-7 mb-3.5">
-            <span className="w-5 h-5 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center flex-shrink-0">
-              2
-            </span>
-            <p className="text-[14px] font-bold text-ink-900 tracking-[-0.015em]">자료 받으실 분</p>
-          </div>
+          <StepTitle n={2} title="자료 받으실 분" className="mt-7 mb-3.5" />
         </div>
       ) : showConditions ? (
         /* 연금도 종신도 아닌 경우(아직 모르겠습니다) */
@@ -578,87 +563,6 @@ function Choice({
   )
 }
 
-/** 문장 안에 들어가는 밑줄 선택칸. */
-function Pick({
-  value,
-  onChange,
-  options,
-  placeholder,
-  invalid = false,
-}: {
-  value: string
-  onChange: (v: string) => void
-  options: readonly string[]
-  placeholder?: string
-  invalid?: boolean
-}) {
-  return (
-    <span className="relative inline-block align-baseline">
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        aria-label={placeholder ?? value}
-        aria-invalid={invalid}
-        className={`appearance-none bg-transparent font-bold pr-5 pb-1 border-b-2 cursor-pointer rounded-none focus:outline-none focus:border-primary-hover hover:opacity-80 transition-opacity ${
-          invalid
-            ? 'border-red-500 text-red-600'
-            : value
-              ? 'border-primary text-primary'
-              : 'border-ink-400 text-ink-500'
-        }`}
-      >
-        {!value && placeholder && (
-          <option value="" disabled>
-            {placeholder}
-          </option>
-        )}
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
-        ))}
-      </select>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-[10px] text-ink-400"
-      >
-        ▾
-      </span>
-    </span>
-  )
-}
-
-/** 문장 안에 들어가는 밑줄 연도 입력칸. 네 자리 숫자만 받습니다. */
-function YearInput({
-  value,
-  onChange,
-  invalid = false,
-}: {
-  value: string
-  onChange: (v: string) => void
-  invalid?: boolean
-}) {
-  return (
-    <input
-      value={value}
-      onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 4))}
-      type="text"
-      inputMode="numeric"
-      maxLength={4}
-      placeholder={String(BIRTH_YEAR_MIN + 60)}
-      aria-label="태어난 해"
-      aria-invalid={invalid}
-      className={`w-[5ch] bg-transparent font-bold text-center pb-1 border-b-2 rounded-none focus:outline-none focus:border-primary-hover placeholder:font-normal placeholder:text-ink-400 transition-colors ${
-        invalid
-          ? 'border-red-500 text-red-600'
-          : value
-            ? 'border-primary text-primary'
-            : 'border-ink-400 text-ink-900'
-      }`}
-    />
-  )
-}
-
 /** 문장 안에 들어가는 밑줄 숫자칸. 자릿수만큼만 받습니다. */
 function Num({
   value,
@@ -683,7 +587,7 @@ function Num({
       placeholder={ph}
       aria-label={ph}
       aria-invalid={invalid}
-      className={`bg-transparent font-bold text-center pb-1 border-b-2 rounded-none focus:outline-none focus:border-primary-hover placeholder:font-normal placeholder:text-ink-400 transition-colors ${
+      className={`bg-transparent text-[17px] font-bold text-center pb-1 border-b-2 rounded-none focus:outline-none focus:border-primary-hover placeholder:font-normal placeholder:text-ink-400 transition-colors ${
         len === 4 ? 'w-[5ch]' : 'w-[3ch]'
       } ${
         invalid
@@ -693,5 +597,153 @@ function Num({
             : 'border-ink-400 text-ink-900'
       }`}
     />
+  )
+}
+
+/** 단계 제목 — ① 내 조건 넣기 / ② 자료 받으실 분 */
+function StepTitle({
+  n,
+  title,
+  children,
+  className = 'mb-3.5',
+}: {
+  n: number
+  title: string
+  children?: React.ReactNode
+  className?: string
+}) {
+  return (
+    <div className={className}>
+      <div className="flex items-center gap-2">
+        <span className="w-5 h-5 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center flex-shrink-0">
+          {n}
+        </span>
+        <p className="text-[14px] font-bold text-ink-900 tracking-[-0.015em]">{title}</p>
+      </div>
+      {children && (
+        <p className="text-[12.5px] text-ink-500 tracking-[-0.01em] mt-1 pl-7">{children}</p>
+      )}
+    </div>
+  )
+}
+
+/** 조건 한 줄 — 왼쪽에 이름, 오른쪽에 고르는 칸 */
+function Row({
+  id,
+  label,
+  error,
+  last = false,
+  children,
+}: {
+  id?: string
+  label: string
+  error?: string
+  last?: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <div
+      id={id}
+      className={`py-4 ${last ? '' : 'border-b border-primary/12'} md:flex md:items-start md:gap-5`}
+    >
+      <p className="text-[13.5px] font-semibold text-ink-700 tracking-[-0.01em] mb-2 md:mb-0 md:pt-2.5 md:w-[104px] md:flex-shrink-0">
+        {label}
+      </p>
+      <div className="min-w-0 flex-1">
+        {children}
+        {error && (
+          <p role="alert" className="text-[12.5px] text-red-600 mt-2 tracking-[-0.01em]">
+            {error}
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/** 작은 알약 버튼 */
+function Pill({
+  on,
+  onClick,
+  children,
+}: {
+  on: boolean
+  onClick: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={on}
+      className={`w-full h-[42px] px-2 rounded-[10px] border text-[14px] tracking-[-0.01em] transition-all ${
+        on
+          ? 'bg-primary border-primary text-white font-bold shadow-[0_5px_14px_-6px_rgba(194,65,12,0.85)]'
+          : 'bg-white border-border text-ink-700 font-medium hover:border-primary/45'
+      }`}
+    >
+      {children}
+    </button>
+  )
+}
+
+/** − 값 + 형태로 한 칸씩 움직이는 선택칸. 보기가 많을 때 씁니다. */
+function Stepper({
+  options,
+  value,
+  onChange,
+  hint,
+}: {
+  options: readonly string[]
+  value: string
+  onChange: (v: string) => void
+  hint?: string
+}) {
+  const i = Math.max(0, options.indexOf(value))
+  const go = (d: number) => {
+    const n = i + d
+    if (n >= 0 && n < options.length) onChange(options[n])
+  }
+  return (
+    <div className="flex items-center gap-2">
+      <StepBtn label="한 살 낮추기" disabled={i <= 0} onClick={() => go(-1)}>
+        −
+      </StepBtn>
+      <output className="flex-1 max-w-[132px] h-[42px] rounded-[10px] bg-primary text-white font-bold text-[17px] tracking-[-0.02em] flex items-center justify-center shadow-[0_5px_14px_-6px_rgba(194,65,12,0.85)]">
+        {value}
+      </output>
+      <StepBtn label="한 살 올리기" disabled={i >= options.length - 1} onClick={() => go(1)}>
+        +
+      </StepBtn>
+      {hint && (
+        <span className="text-[12px] text-ink-500 tracking-[-0.01em] ml-1 hidden sm:inline">
+          {hint}
+        </span>
+      )}
+    </div>
+  )
+}
+
+function StepBtn({
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string
+  disabled: boolean
+  onClick: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      className="w-[42px] h-[42px] rounded-[10px] border border-border bg-white text-ink-700 text-[20px] leading-none font-bold flex items-center justify-center hover:border-primary/45 disabled:opacity-35 disabled:hover:border-border transition-colors"
+    >
+      {children}
+    </button>
   )
 }
