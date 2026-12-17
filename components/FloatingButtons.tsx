@@ -6,8 +6,10 @@ import { useState } from 'react'
 export default function FloatingButtons() {
   const [open, setOpen] = useState(false)
 
+  // 모바일에는 하단 고정바(MobileBottomBar)가 따로 있습니다.
+  // 둘 다 띄우면 플로팅 버튼이 하단바의 카톡 버튼을 덮습니다.
   return (
-    <div className="fixed bottom-6 right-5 z-50 flex flex-col items-end gap-3">
+    <div className="hidden md:flex fixed bottom-6 right-5 z-50 flex-col items-end gap-3">
       {open && (
         <div className="flex flex-col items-end gap-2 mb-1">
           <a

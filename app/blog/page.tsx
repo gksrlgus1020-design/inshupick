@@ -5,6 +5,7 @@ import { getAllPosts } from '@/lib/blog'
 export const metadata: Metadata = {
   title: '보험 이야기',
   description: '노후 준비, 보장 분석, 보험 상식. 상품을 권하지 않고 판단에 필요한 정보만 정리합니다.',
+  alternates: { canonical: '/blog' },
 }
 
 const CATEGORIES = ['전체', '노후준비', '보장분석', '보험상식']

@@ -5,11 +5,13 @@ import { getAllPosts } from '@/lib/blog'
 import { FadeIn } from '@/components/ui/fade-in'
 import RiskNotice from '@/components/RiskNotice'
 import ContactProcess from '@/components/ContactProcess'
+import FAQ from '@/components/FAQ'
 import { AGENT } from '@/lib/site-config'
-import { PRODUCTS, PRODUCT_GROUPS, COMMON_RISKS, productsByGroup } from '@/lib/products'
+import { PRODUCT_GROUPS, COMMON_RISKS, productsByGroup } from '@/lib/products'
 
 export const metadata: Metadata = {
   title: { absolute: '인슈픽 | 연금·상속 보험 무료 상담' },
+  alternates: { canonical: '/' },
   description:
     '비과세 연금보험과 상속 종신보험. 특정 보험사에 소속되지 않은 설계사가 비교해서 설명드립니다.',
 }
@@ -289,6 +291,8 @@ export default function HomePage() {
         </section>
       )}
 
+      <FAQ />
+
       <ContactProcess variant="full" />
 
       {/* ── 하단 CTA ── */}
@@ -325,7 +329,7 @@ export default function HomePage() {
               </a>
             </div>
             <p className="text-[13px] text-white/30 tracking-[-0.01em] mt-5">
-              무료 · 강요 없음 · 선택은 항상 고객이 · 취급 상품 {PRODUCTS.length}종
+              무료 · 강요 없음 · 선택은 항상 고객이
             </p>
           </div>
         </FadeIn>

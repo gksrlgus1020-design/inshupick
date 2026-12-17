@@ -88,21 +88,37 @@ export async function POST(req: NextRequest) {
       consent_marketing_at: marketingOk ? now : null,
     }
 
+    // 2단계(선택 정보)에서 이 건을 찾아 채울 수 있도록 id 를 돌려준다.
+    // id 는 UUID 라 추측할 수 없고, 브라우저의 sessionStorage 에만 둔다. URL 에는 넣지 않는다.
+    let leadId: string | null = null
+
     try {
       const supabase = createServiceClient()
-      const { error: e1 } = await supabase.from('consultations').insert({
-        ...baseRow,
-        ...consentRow,
-        source: 'asset',
-        utm_source: utm_source ?? null,
-        utm_medium: utm_medium ?? null,
-        utm_campaign: utm_campaign ?? null,
-        utm_content: utm_content ?? null,
-      })
+      const { data: created, error: e1 } = await supabase
+        .from('consultations')
+        .insert({
+          ...baseRow,
+          ...consentRow,
+          source: 'asset',
+          utm_source: utm_source ?? null,
+          utm_medium: utm_medium ?? null,
+          utm_campaign: utm_campaign ?? null,
+          utm_content: utm_content ?? null,
+        })
+        .select('id')
+        .single()
+
       if (e1) {
         console.warn('[lead] 전체 컬럼 저장 실패, 기본 컬럼으로 재시도:', e1.message)
-        const { error: e2 } = await supabase.from('consultations').insert(baseRow)
+        const { data: retry, error: e2 } = await supabase
+          .from('consultations')
+          .insert(baseRow)
+          .select('id')
+          .single()
         if (e2) console.error('[lead] 기본 컬럼 저장도 실패:', e2.message)
+        else leadId = retry?.id ?? null
+      } else {
+        leadId = created?.id ?? null
       }
     } catch (dbErr) {
       console.error('[lead] DB 연결 실패:', dbErr instanceof Error ? dbErr.message : dbErr)
@@ -124,7 +140,7 @@ export async function POST(req: NextRequest) {
       })
     )
 
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true, id: leadId })
   } catch (e) {
     console.error('[lead]', e)
     // 알림이 이미 나갔을 수 있으므로 사용자에게는 성공으로 돌려준다

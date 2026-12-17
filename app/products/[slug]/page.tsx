@@ -7,6 +7,7 @@ import RiskNotice from '@/components/RiskNotice'
 import SamplePlanTable from '@/components/SamplePlanTable'
 import CompareTable from '@/components/CompareTable'
 import ContactProcess from '@/components/ContactProcess'
+import FAQ from '@/components/FAQ'
 import { PRODUCTS, getProduct } from '@/lib/products'
 import { AGENT, SITE_URL } from '@/lib/site-config'
 
@@ -373,6 +374,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       </section>
+
+      <FAQ />
 
       <ContactProcess variant="full" productSlug={p.slug} />
 

@@ -6,7 +6,8 @@ import Footer from './Footer'
 import FloatingButtons from './FloatingButtons'
 import MobileBottomBar from './MobileBottomBar'
 
-// 헤더·푸터 없이 그 자체로 완결되는 광고 랜딩
+// 공통 껍데기를 쓰지 않는 화면.
+// 상담 흐름에서는 이탈 링크를 줄여야 해서 전용 헤더(ConsultHeader)만 씁니다.
 const BARE_ROUTES = ['/consult']
 
 export default function RootShell({ children }: { children: React.ReactNode }) {

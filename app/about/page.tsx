@@ -1,10 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Image from 'next/image'
 import { AGENT } from '@/lib/site-config'
+import { PROFILE, PRINCIPLES } from '@/lib/agent-profile'
 
 export const metadata: Metadata = {
   title: '설계사 소개',
-  description: '인슈픽 한기현 설계사의 상담 철학과 프로세스를 소개합니다.',
+  description: '인슈픽 한기현 설계사의 상담 원칙과 진행 방식을 소개합니다.',
+  alternates: { canonical: '/about' },
 }
 
 const STEPS = [
@@ -30,14 +33,65 @@ export default function AboutPage() {
   return (
     <div className="max-w-[720px] mx-auto px-5 md:px-6 py-16 md:py-24">
 
-      {/* 프로필 */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 mb-14">
-        <div className="w-20 h-20 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0">
-          <span className="text-[28px] font-bold text-primary tracking-[-0.02em]">한</span>
-        </div>
+      {/* 프로필 — 값이 비어 있는 항목은 아예 나오지 않습니다 */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 mb-8">
+        {PROFILE.photo ? (
+          <div className="relative w-20 h-20 rounded-full overflow-hidden flex-shrink-0 border border-border">
+            <Image src={PROFILE.photo} alt={`${AGENT.name} 설계사`} fill sizes="80px" className="object-cover" />
+          </div>
+        ) : (
+          <div className="w-20 h-20 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0">
+            <span className="text-[28px] font-bold text-primary tracking-[-0.02em]">한</span>
+          </div>
+        )}
         <div>
           <h1 className="text-[34px] font-bold text-ink-900 tracking-[-0.03em]">{AGENT.name}</h1>
           <p className="text-[15px] text-ink-700 tracking-[-0.01em] mt-1">{AGENT.certLine}</p>
+          <p className="text-[14px] text-ink-500 tracking-[-0.01em] mt-1">{AGENT.company}</p>
+        </div>
+      </div>
+
+      {PROFILE.intro && (
+        <p className="text-[16px] text-ink-700 leading-[1.85] tracking-[-0.01em] mb-8">
+          {PROFILE.intro}
+        </p>
+      )}
+
+      {(PROFILE.yearsOfExperience > 0 || PROFILE.certifications.length > 0) && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-14">
+          {PROFILE.yearsOfExperience > 0 && (
+            <div className="bg-surface-alt border border-border rounded-2xl p-5">
+              <p className="text-[12.5px] text-ink-500 tracking-[-0.01em] mb-1">상담 경력</p>
+              <p className="text-[26px] font-bold text-ink-900 tracking-[-0.03em] tabular-nums">
+                {PROFILE.yearsOfExperience}<span className="text-[16px] font-semibold">년</span>
+              </p>
+            </div>
+          )}
+          {PROFILE.certifications.length > 0 && (
+            <div className="bg-surface-alt border border-border rounded-2xl p-5">
+              <p className="text-[12.5px] text-ink-500 tracking-[-0.01em] mb-2">보유 자격</p>
+              <ul className="flex flex-wrap gap-1.5">
+                {PROFILE.certifications.map((c) => (
+                  <li key={c} className="text-[13px] font-medium text-ink-700 bg-white border border-border rounded-full px-3 py-1">
+                    {c}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 상담 원칙 */}
+      <div className="mb-14">
+        <h2 className="text-[22px] font-bold text-ink-900 tracking-[-0.025em] mb-5">상담 원칙</h2>
+        <div className="space-y-3">
+          {PRINCIPLES.map((p) => (
+            <div key={p.title} className="bg-white border border-border rounded-2xl p-5 shadow-card">
+              <h3 className="text-[16px] font-semibold text-ink-900 tracking-[-0.02em] mb-2">{p.title}</h3>
+              <p className="text-[14.5px] text-ink-700 leading-[1.8] tracking-[-0.01em]">{p.desc}</p>
+            </div>
+          ))}
         </div>
       </div>
 
