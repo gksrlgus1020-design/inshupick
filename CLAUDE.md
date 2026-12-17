@@ -110,8 +110,12 @@ Next.js 14 (App Router) + Tailwind + Supabase + Vercel.
 npm install
 npm run dev          # http://localhost:3000
 npm run build
-npx vercel --prod --yes    # 배포 (처음엔 npx vercel login)
 ```
+
+### 배포는 하지 않습니다
+
+준법감시 심의가 끝날 때까지 **배포 금지**입니다. 운영자가 심의 번호를
+받은 뒤 직접 합니다. `npx vercel --prod` 를 대신 쳐주지 마세요.
 
 `.env.local` 은 git 에 없습니다. Supabase 키·텔레그램 토큰이 들어 있어
 다른 컴퓨터로는 직접 옮겨야 합니다. (`.env.example` 참고)
@@ -172,7 +176,20 @@ lib/
 
 ## 작업 규칙
 
-- 브랜치는 **`design-refresh`** 입니다 (main 아님).
+- 브랜치가 둘입니다 (2026-12-17 ~ 심의 끝날 때까지).
+
+  | 브랜치 | 쓰임 | 배포 |
+  |---|---|---|
+  | **`design-refresh`** | 작업은 전부 여기 | ❌ |
+  | `main` | 지금 라이브와 같은 내용 | ✅ 여기서만 |
+
+  **`main` 에 커밋하거나 합치지 마세요.** 심의 번호를 받은 뒤
+  운영자가 직접 합칩니다. `vercel.json` 의 `git.deploymentEnabled` 에도
+  같은 내용이 박혀 있습니다 — 지우지 마세요.
+
+- 자동동기화 훅(`.claude/settings.json`)은 꺼져 있습니다. 다시 켜지 마세요.
+  세션마다 자동 push 하면 그게 배포로 이어질 수 있습니다.
+  원래 설정은 `.claude/sync-hooks.disabled.json` 에 있습니다.
 - 시작 전 `git pull`, 끝나고 `git push`. 집·회사를 오가며 작업합니다.
 - 상품 문구를 고칠 때는 `lib/products.ts` 한 곳만 봅니다.
   같은 내용을 페이지마다 복사하지 마세요.

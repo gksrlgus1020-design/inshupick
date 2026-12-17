@@ -3,6 +3,12 @@
   "buildCommand": "next build",
   "devCommand": "next dev",
   "installCommand": "npm install",
+  "git": {
+    "deploymentEnabled": {
+      "main": true,
+      "design-refresh": false
+    }
+  },
   "redirects": [
     {
       "source": "/(.*)",

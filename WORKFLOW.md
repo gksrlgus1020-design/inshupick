@@ -1,7 +1,19 @@
 # 집 ↔ 회사 작업 방법
 
 저장소: https://github.com/gksrlgus1020-design/inshupick
-작업 브랜치: **`design-refresh`** (main 아님 — 주의)
+
+## 브랜치가 두 개입니다 (2026-12-17 ~ 심의 끝날 때까지)
+
+| 브랜치 | 쓰임 | 배포 |
+|---|---|---|
+| **`design-refresh`** | 작업은 전부 여기 | ❌ 안 됨 |
+| **`main`** | 지금 라이브와 같은 내용 | ✅ 여기서만 |
+
+**작업은 `design-refresh` 에서만 하세요.** `main` 은 손대지 마세요.
+
+준법감시 심의를 받지 않은 문구가 사람 손을 안 거치고 라이브로
+나가지 않게 하려고 나눠둔 것입니다. 심의 번호를 받으시면
+`design-refresh` 를 `main` 에 합치고, 그때 배포합니다.
 
 ---
 
@@ -40,23 +52,62 @@ npm run dev     # http://localhost:3000
 push 를 안 하고 반대쪽에서 작업하면 충돌이 납니다.
 그런 상황이 되면 직접 풀지 마시고 물어보세요.
 
+### 자동동기화 훅은 꺼두었습니다
+
+전에는 세션이 끝날 때마다 알아서 커밋·push 하는 훅이 있었습니다.
+지금은 꺼져 있습니다 — GitHub 와 Vercel 을 연결하면 그 자동 push 가
+그대로 배포로 이어지기 때문입니다. 심의 전 문구가 라이브로 나갈 수
+있는 길이라 막았습니다.
+
+| | |
+|---|---|
+| 꺼진 설정 | `.claude/settings.json` (훅 비어 있음) |
+| 원래 설정 | `.claude/sync-hooks.disabled.json` |
+| 스크립트 | `.claude/sync-pull.sh` · `sync-push.sh` (안 지웠습니다) |
+
+심의가 끝나면 `sync-hooks.disabled.json` 내용을 `settings.json` 에
+도로 붙이면 다시 켜집니다. 그 전까지는 위의 `pull` / `push` 를
+손으로 해주세요.
+
 ---
 
 ## 배포
 
+> ⚠️ **심의가 끝나기 전에는 배포하지 마세요.**
+> 지금 `design-refresh` 에는 심의받지 않은 문구가 들어 있습니다.
+
+### 심의 번호를 받은 뒤 — 순서
+
 ```bash
+# 1. 심의번호를 lib/site-config.ts 와 components/Footer.tsx 에 반영하고 커밋
+# 2. 작업 내용을 배포 브랜치로 옮긴다
+git checkout main
+git merge design-refresh
+git push origin main
+# 3. 배포
 npx vercel --prod --yes
+# 4. 작업 브랜치로 돌아온다
+git checkout design-refresh
 ```
 
 회사 컴퓨터에서는 처음에 `npx vercel login` 을 한 번 해야 합니다.
 
-### 더 편하게 — GitHub 자동 배포
+### GitHub 자동 배포를 연결하실 때
 
 vercel.com → inshupick → **Settings → Git → Connect Git Repository**
-→ `gksrlgus1020-design/inshupick` 연결
 
-연결해두면 `git push` 만으로 자동 배포됩니다.
-집·회사 어디서든 로그인이 필요 없어집니다.
+연결하시면 **Production Branch 를 반드시 `main` 으로** 두세요.
+`vercel.json` 에도 같은 내용을 박아뒀습니다.
+
+```json
+"git": { "deploymentEnabled": { "main": true, "design-refresh": false } }
+```
+
+이러면 `design-refresh` 에 아무리 push 해도 배포가 일어나지 않습니다.
+`main` 에 합칠 때만 나갑니다.
+
+> 이 설정은 **git push 로 일어나는 배포**에만 걸립니다.
+> `npx vercel --prod` 는 형님이 직접 치는 명령이라 그대로 나갑니다.
 
 ---
 

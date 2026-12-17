@@ -1,28 +1,15 @@
 {
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash .claude/sync-pull.sh",
-            "timeout": 60,
-            "statusMessage": "반대쪽 컴퓨터 작업 확인 중..."
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash .claude/sync-push.sh",
-            "timeout": 60,
-            "statusMessage": "작업 내용 동기화 중..."
-          }
-        ]
-      }
-    ]
-  }
+  "_주석": [
+    "자동동기화 훅(SessionStart pull / Stop 자동 커밋·push)은 2026-12-17 에 껐습니다.",
+    "이유 — GitHub 와 Vercel 을 연결하면 Stop 훅이 세션마다 자동 push 하고,",
+    "       그게 바로 배포로 이어집니다. 준법감시 심의가 끝나기 전 문구가",
+    "       사람 손을 안 거치고 라이브로 나가는 길이 생깁니다.",
+    "",
+    "원래 설정은 .claude/sync-hooks.disabled.json 에 그대로 두었습니다.",
+    "심의가 끝나면 그 파일 내용을 이 파일에 도로 붙이면 됩니다.",
+    "스크립트(sync-pull.sh · sync-push.sh)는 지우지 않았습니다.",
+    "",
+    "훅 없이 집↔회사 오가는 방법은 WORKFLOW.md 를 보세요."
+  ],
+  "hooks": {}
 }

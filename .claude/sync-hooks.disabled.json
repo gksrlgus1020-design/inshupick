@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/sync-pull.sh",
+            "timeout": 60,
+            "statusMessage": "반대쪽 컴퓨터 작업 확인 중..."
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/sync-push.sh",
+            "timeout": 60,
+            "statusMessage": "작업 내용 동기화 중..."
+          }
+        ]
+      }
+    ]
+  }
+}
