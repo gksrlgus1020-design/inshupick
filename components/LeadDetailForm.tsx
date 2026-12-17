@@ -35,6 +35,10 @@ interface Stored {
   id: string | null
   name: string
   contact: string | null
+  /** 1단계에서 조건(성별·연령대·월 납입 등)을 이미 받았는지 */
+  conditions?: boolean
+  /** 고른 조건 요약. 화면에 되보여주기만 합니다. */
+  summary?: string | null
 }
 
 export default function LeadDetailForm() {
@@ -164,6 +168,17 @@ export default function LeadDetailForm() {
             전부 선택입니다. 안 쓰고 넘어가셔도 접수는 이미 끝났습니다.
           </p>
 
+          {lead?.summary && (
+            <div className="bg-surface-alt border border-border rounded-xl px-4 py-3 mb-6">
+              <p className="text-[12px] font-bold text-ink-500 tracking-[0.04em] mb-1">
+                남겨주신 조건
+              </p>
+              <p className="text-[14px] font-semibold text-ink-900 tracking-[-0.01em]">
+                {lead.summary}
+              </p>
+            </div>
+          )}
+
           <Group label="무엇을 준비하고 싶으신가요?">
             {GOALS.map((g) => (
               <Chip key={g} on={goal === g} onClick={() => setGoal(goal === g ? '' : g)}>
@@ -172,21 +187,26 @@ export default function LeadDetailForm() {
             ))}
           </Group>
 
-          <Group label="연령대">
-            {AGES.map((a) => (
-              <Chip key={a} on={age === a} onClick={() => setAge(age === a ? '' : a)}>
-                {a}
-              </Chip>
-            ))}
-          </Group>
+          {/* 1단계에서 이미 받았으면 다시 묻지 않습니다 */}
+          {!lead?.conditions && (
+            <>
+              <Group label="연령대">
+                {AGES.map((a) => (
+                  <Chip key={a} on={age === a} onClick={() => setAge(age === a ? '' : a)}>
+                    {a}
+                  </Chip>
+                ))}
+              </Group>
 
-          <Group label="생각하시는 규모">
-            {BUDGETS.map((b) => (
-              <Chip key={b} on={budget === b} onClick={() => setBudget(budget === b ? '' : b)}>
-                {b}
-              </Chip>
-            ))}
-          </Group>
+              <Group label="생각하시는 규모">
+                {BUDGETS.map((b) => (
+                  <Chip key={b} on={budget === b} onClick={() => setBudget(budget === b ? '' : b)}>
+                    {b}
+                  </Chip>
+                ))}
+              </Group>
+            </>
+          )}
 
           <Group label="통화하기 편한 시간">
             {CALL_TIMES.map((t) => (

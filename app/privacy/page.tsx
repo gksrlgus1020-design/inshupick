@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import {
   COLLECTED,
+  PURPOSE,
   RETENTION_TEXT,
   PRIVACY_OFFICER,
   OVERSEAS_TRANSFERS,
@@ -36,6 +37,7 @@ export default function PrivacyPage() {
         <Table
           rows={[
             ['필수', COLLECTED.required.join(', ')],
+            ['연금 상담 시', COLLECTED.pension.join(', ')],
             ['선택', COLLECTED.optional.join(', ')],
             ['자동 수집', COLLECTED.auto.join(', ')],
           ]}
@@ -48,8 +50,10 @@ export default function PrivacyPage() {
       </Section>
 
       <Section n="2" title="수집·이용 목적">
+        <p className="mb-3">{PURPOSE}</p>
         <ul>
           <li>보험 상담 신청 접수 및 연락</li>
+          <li>연금 비교요약서 작성 및 발송 — 조건을 남겨주신 경우에 한함</li>
           <li>상담 내용에 맞춘 보험 정보 안내</li>
           <li>광고 성과 측정(메타 픽셀)</li>
           <li>마케팅 정보 발송 — <strong className="text-ink-900">별도로 동의하신 분에 한함</strong></li>
@@ -207,7 +211,15 @@ export default function PrivacyPage() {
           법령이나 서비스 내용이 바뀌어 이 방침을 고칠 때에는 시행 7일 전부터 홈페이지에
           알립니다. 이용자에게 불리한 변경은 30일 전에 알립니다.
         </p>
-        <Table rows={[['2026년 12월 17일', '시행 (취급 상품 변경에 따른 전면 개정)']]} />
+        <Table
+          rows={[
+            [
+              '2026년 12월 17일',
+              '연금 상담 조건(성별·연령대·희망 월 납입액·납입기간·연금 개시 희망 나이) 수집 항목 추가, 수집·이용 목적 문구 정비',
+            ],
+            ['2026년 12월 17일', '시행 (취급 상품 변경에 따른 전면 개정)'],
+          ]}
+        />
       </Section>
 
       <div className="mt-14 pt-8 border-t border-border">

@@ -5,6 +5,9 @@ import { useRouter } from 'next/navigation'
 import { PRODUCTS } from '@/lib/products'
 import ConsentFields from './ConsentFields'
 import ContactProcess from './ContactProcess'
+import {
+  GENDERS, AGE_BANDS, PREMIUMS, PAY_YEARS, START_AGES, DEFAULTS,
+} from '@/lib/lead-conditions'
 
 /**
  * 1단계 — 접수에 꼭 필요한 것만 받습니다.
@@ -40,8 +43,11 @@ function validPhone(v: string) {
 export default function LeadForm({
   defaultProduct,
   showProcess = true,
+  showConditions = false,
   submitLabel = '상담 신청',
 }: {
+  /** 문장형 조건 입력(성별·연령대·월 납입·납입기간·개시 나이)을 함께 받습니다. */
+  showConditions?: boolean
   defaultProduct?: string
   /** 제출 버튼 문구. 받는 자료를 앞세우고 싶을 때만 바꾸세요. */
   submitLabel?: string
@@ -54,6 +60,12 @@ export default function LeadForm({
   const [phone, setPhone] = useState('')
   const [contact, setContact] = useState<Contact>(null)
   const [product, setProduct] = useState<string>(defaultProduct ?? '')
+  const [gender, setGender] = useState('')
+  const [ageBand, setAgeBand] = useState('')
+  const [premium, setPremium] = useState<string>(DEFAULTS.premium)
+  const [payYears, setPayYears] = useState<string>(DEFAULTS.payYears)
+  const [startAge, setStartAge] = useState<string>(DEFAULTS.startAge)
+
   const [agreed, setAgreed] = useState(false)
   const [marketing, setMarketing] = useState(false)
 
@@ -87,6 +99,10 @@ export default function LeadForm({
     if (!validPhone(phone)) next.phone = '010으로 시작하는 휴대폰 번호를 입력해 주세요.'
     if (!contact) next.contact = '연락 방법을 골라 주세요.'
     if (!product) next.product = '관심 있는 상품을 골라 주세요.'
+    if (showConditions) {
+      if (!gender) next.gender = '성별을 골라 주세요.'
+      if (!ageBand) next.ageBand = '연령대를 골라 주세요.'
+    }
     if (!agreed) next.agreed = '개인정보 수집·이용에 동의해 주세요. (필수)'
 
     setErrors(next)
@@ -109,6 +125,17 @@ export default function LeadForm({
           product,
           contact_method: contact,
           consent_marketing: marketing,
+          // 조건 입력을 끈 폼에서는 키 자체를 보내지 않습니다.
+          // 숨긴 칸의 이전 값이 따라가면 안 됩니다.
+          ...(showConditions
+            ? {
+                gender,
+                age_band: ageBand,
+                premium_band: premium,
+                pay_years: payYears,
+                start_age: startAge,
+              }
+            : {}),
           ...utms,
         }),
       })
@@ -120,7 +147,19 @@ export default function LeadForm({
 
     // 이름·연락방법은 완료 화면 문구에만 씁니다. URL·로그·픽셀에는 넣지 않습니다.
     try {
-      sessionStorage.setItem(LEAD_KEY, JSON.stringify({ id: leadId, name: name.trim(), contact }))
+      sessionStorage.setItem(
+        LEAD_KEY,
+        JSON.stringify({
+          id: leadId,
+          name: name.trim(),
+          contact,
+          // 1단계에서 이미 받은 항목은 2단계에서 다시 묻지 않습니다.
+          conditions: showConditions,
+          summary: showConditions
+            ? [gender, ageBand, `월 ${premium}`, `${payYears}납`, `${startAge} 개시`].join(' · ')
+            : null,
+        }),
+      )
     } catch {
       /* 저장소를 못 쓰는 브라우저 — 완료 화면이 일반 문구로 나옵니다 */
     }
@@ -140,9 +179,57 @@ export default function LeadForm({
     >
       {showProcess && <ContactProcess variant="compact" />}
 
-      <p className="text-[14px] text-ink-700 leading-[1.7] tracking-[-0.01em] mb-6">
-        아래 네 가지만 알려주시면 접수됩니다. 더 자세한 내용은 접수한 뒤에 여쭤볼게요.
-      </p>
+      {showConditions ? (
+        <div className="mb-6">
+          <p className="text-[13px] font-semibold text-ink-900 tracking-[-0.01em] mb-1">
+            내 조건 넣기
+          </p>
+          <p className="text-[12.5px] text-ink-500 tracking-[-0.01em] mb-4">
+            밑줄 친 곳을 눌러 바꿔 보세요. 결과는 비교요약서로 보내드립니다.
+          </p>
+
+          <p
+            id="field-gender"
+            className="text-[17px] md:text-[18px] text-ink-900 leading-[2.1] tracking-[-0.02em]"
+          >
+            <Pick value={gender} onChange={(v) => { setGender(v); clearError('gender') }}
+              options={GENDERS} placeholder="성별" invalid={Boolean(errors.gender)} />
+            ,{' '}
+            <span id="field-ageBand">
+              <Pick value={ageBand} onChange={(v) => { setAgeBand(v); clearError('ageBand') }}
+                options={AGE_BANDS} placeholder="연령대" invalid={Boolean(errors.ageBand)} />
+            </span>
+            이고
+            <br />
+            매달{' '}
+            <Pick value={premium} onChange={setPremium} options={PREMIUMS} />
+            씩{' '}
+            <Pick value={payYears} onChange={setPayYears} options={PAY_YEARS} />
+            {' '}내고
+            <br />
+            <Pick value={startAge} onChange={setStartAge} options={START_AGES} />
+            부터 받으면
+          </p>
+
+          {(errors.gender || errors.ageBand) && (
+            <p className="text-[12.5px] text-red-600 mt-2 tracking-[-0.01em]">
+              {errors.gender || errors.ageBand}
+            </p>
+          )}
+
+          <p className="text-[12px] text-ink-500 leading-[1.7] tracking-[-0.01em] mt-3">
+            금액은 화면에서 계산하지 않습니다. 넣으신 조건으로 설계사가 직접 뽑아 보내드립니다.
+          </p>
+
+          <p className="text-[13px] font-semibold text-ink-900 tracking-[-0.01em] mt-7 mb-3">
+            자료 받으실 분
+          </p>
+        </div>
+      ) : (
+        <p className="text-[14px] text-ink-700 leading-[1.7] tracking-[-0.01em] mb-6">
+          아래 네 가지만 알려주시면 접수됩니다. 더 자세한 내용은 접수한 뒤에 여쭤볼게요.
+        </p>
+      )}
 
       {/* 이름 · 연락처 — 맨 위로 올렸습니다 */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -220,6 +307,7 @@ export default function LeadForm({
 
       <div id="field-agreed">
         <ConsentFields
+          showPension={showConditions}
           privacyAgreed={agreed}
           onPrivacyChange={(v) => {
             setAgreed(v)
@@ -309,5 +397,55 @@ function Choice({
     >
       {children}
     </button>
+  )
+}
+
+/** 문장 안에 들어가는 밑줄 선택칸. */
+function Pick({
+  value,
+  onChange,
+  options,
+  placeholder,
+  invalid = false,
+}: {
+  value: string
+  onChange: (v: string) => void
+  options: readonly string[]
+  placeholder?: string
+  invalid?: boolean
+}) {
+  return (
+    <span className="relative inline-block align-baseline">
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label={placeholder ?? value}
+        aria-invalid={invalid}
+        className={`appearance-none bg-transparent font-bold pr-5 pb-0.5 border-b-2 cursor-pointer focus:outline-none focus:border-primary-hover ${
+          invalid
+            ? 'border-red-500 text-red-600'
+            : value
+              ? 'border-primary text-primary'
+              : 'border-ink-400 text-ink-500'
+        }`}
+      >
+        {!value && placeholder && (
+          <option value="" disabled>
+            {placeholder}
+          </option>
+        )}
+        {options.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-[10px] text-ink-400"
+      >
+        ▾
+      </span>
+    </span>
   )
 }

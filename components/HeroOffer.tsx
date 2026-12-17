@@ -3,6 +3,7 @@ import { Coins, FileSpreadsheet } from 'lucide-react'
 import LeadForm from '@/components/LeadForm'
 import ContactProcess from '@/components/ContactProcess'
 import ComplianceBadge from '@/components/ComplianceBadge'
+import CompareExample from '@/components/CompareExample'
 import { AGENT } from '@/lib/site-config'
 import { HERO_OFFER, conditionLine, heroNotices } from '@/lib/hero-offer'
 import { SAMPLE_IMAGES } from '@/lib/sample-preview'
@@ -14,6 +15,10 @@ import { sampleImageExists } from '@/lib/sample-images.server'
  * 수치가 다 채워졌을 때만 나갑니다 — app/page.tsx 의 heroOfferReady() 참고.
  * 7% 와 '연단리 + 기간', 하단 고지는 반드시 같은 화면 안에 있어야 합니다.
  * 고지를 접거나 글씨를 더 줄이지 마세요.
+ *
+ * 세로 순서
+ *   모바일 — 제목 → 신청 카드 → 계산서 예시 (카드가 먼저 보여야 합니다)
+ *   데스크톱 — 왼쪽에 제목·계산서 예시, 오른쪽에 신청 카드
  */
 export default function HeroOffer() {
   const notices = heroNotices()
@@ -29,46 +34,36 @@ export default function HeroOffer() {
       }}
     >
       <div className="max-w-container mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-10 lg:gap-12 items-start">
-          {/* ── 왼쪽 ── */}
-          <div>
-            <span className="inline-flex items-center gap-2 bg-white/10 border border-white/15 text-white/70 text-[13px] font-semibold px-4 py-2 rounded-full mb-6">
+        <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start gap-8 lg:gap-12">
+          {/* ── 제목 (모바일 1번) ── */}
+          <div className="order-1 lg:col-start-1 lg:row-start-1">
+            <span className="inline-flex items-center gap-2 bg-white/10 border border-white/15 text-white/70 text-[13px] font-semibold px-4 py-2 rounded-full mb-5">
               <Coins className="w-3.5 h-3.5 text-primary" />
               비과세 연금보험 · 최저보증
             </span>
 
             <h1 className="text-[30px] md:text-[42px] font-bold text-white leading-[1.2] tracking-[-0.04em] mb-3 text-balance">
-              연금기준금액 최저보증 연{' '}
-              <span className="text-primary">{HERO_OFFER.guaranteeRate}</span>
+              최저보증 연 <span className="text-primary">{HERO_OFFER.guaranteeRate}</span> 연금,
               <br />
-              65세부터 받는 금액, 미리 보여드립니다
+              65세부터 얼마인지 보여드립니다
             </h1>
 
             {/* 조건 줄 — 제목에서 떼어놓지 마세요. 7% 만 남으면 과장이 됩니다. */}
-            <p className="text-[13px] md:text-[13.5px] text-white/55 leading-[1.7] tracking-[-0.01em] mb-5">
+            <p className="text-[13px] md:text-[13.5px] text-white/55 leading-[1.7] tracking-[-0.01em] mb-4">
               {conditionLine()}
             </p>
 
-            <p className="text-[15.5px] md:text-[16.5px] text-white/60 leading-[1.75] tracking-[-0.015em] mb-6 max-w-[520px]">
+            <p className="text-[15.5px] md:text-[16.5px] text-white/60 leading-[1.75] tracking-[-0.015em] max-w-[520px]">
               조건(나이 · 월 납입 · 납입기간)을 남겨주시면 비교요약서로 정리해 보내드립니다.
             </p>
 
-            <div className="max-w-[520px] mb-5">
-              <ContactProcess variant="compact" tone="dark" productSlug="pension-tax-free" />
-            </div>
-
-            <p className="text-[13.5px] text-white/45 tracking-[-0.01em]">
+            <p className="text-[13.5px] text-white/45 tracking-[-0.01em] mt-4">
               {AGENT.name} 설계사 · {AGENT.company}
             </p>
-
-            <div className="mt-5">
-              <ComplianceBadge />
-            </div>
           </div>
 
-          {/* ── 오른쪽 ── */}
-          <div className="lg:sticky lg:top-24">
-            {/* 받으실 자료 */}
+          {/* ── 신청 카드 (모바일 2번) ── */}
+          <div className="order-2 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24">
             <div className="flex items-center gap-3 bg-white/[0.06] border border-white/12 rounded-xl p-3 mb-3">
               {thumbReady ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
@@ -87,7 +82,7 @@ export default function HeroOffer() {
                   받으실 자료
                 </p>
                 <p className="text-[13.5px] text-white/70 leading-[1.5] tracking-[-0.01em]">
-                  고객님 비교요약서 · 5·7·10년납 비교
+                  고객님 비교요약서 · 납입기간별 비교
                 </p>
               </div>
             </div>
@@ -95,13 +90,23 @@ export default function HeroOffer() {
             <LeadForm
               defaultProduct="비과세 연금보험"
               showProcess={false}
+              showConditions
               submitLabel="비교요약서 무료로 받기"
             />
+          </div>
+
+          {/* ── 계산서 예시 · 연락 안내 · 심의필 (모바일 3번) ── */}
+          <div className="order-3 lg:col-start-1 lg:row-start-2 space-y-5">
+            <CompareExample />
+            <ContactProcess variant="compact" tone="dark" productSlug="pension-tax-free" />
+            <div>
+              <ComplianceBadge />
+            </div>
           </div>
         </div>
 
         {/* ── 하단 고지 — 접지 않습니다 ── */}
-        <ul className="mt-10 pt-6 border-t border-white/10 space-y-1.5 max-w-[860px]">
+        <ul className="mt-10 pt-6 border-t border-white/10 space-y-1.5 max-w-[880px]">
           {notices.map((t) => (
             <li
               key={t}
@@ -119,7 +124,10 @@ export default function HeroOffer() {
             </span>
             <span>
               상품의 보장 내용 · 보험료 · 해지환급금은 상담 시{' '}
-              <Link href="/products/pension-tax-free" className="underline underline-offset-2 hover:text-white/60">
+              <Link
+                href="/products/pension-tax-free"
+                className="underline underline-offset-2 hover:text-white/60"
+              >
                 상품 안내
               </Link>
               와 상품설명서로 확인하셔야 합니다.

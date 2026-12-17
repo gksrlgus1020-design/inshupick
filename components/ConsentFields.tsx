@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import {
   COLLECTED,
+  PURPOSE,
   RETENTION_TEXT,
   REFUSAL_NOTICE,
   MARKETING_NOTICE,
@@ -27,11 +28,14 @@ export default function ConsentFields({
   onPrivacyChange,
   marketingAgreed,
   onMarketingChange,
+  showPension = false,
 }: {
   privacyAgreed: boolean
   onPrivacyChange: (v: boolean) => void
   marketingAgreed: boolean
   onMarketingChange: (v: boolean) => void
+  /** 연금 조건(성별·연령대·월 납입·납입기간·개시 나이)을 함께 받는 폼이면 true */
+  showPension?: boolean
 }) {
   const [open, setOpen] = useState(false)
 
@@ -66,8 +70,11 @@ export default function ConsentFields({
             id="consent-detail"
             className="ml-[30px] mt-3 space-y-3 text-[13px] text-ink-700 leading-[1.8] tracking-[-0.01em]"
           >
-            <Row label="목적">보험 상담 신청 접수 및 상담 연락</Row>
-            <Row label="필수 항목">{COLLECTED.required.join(', ')}</Row>
+            <Row label="목적">{PURPOSE}</Row>
+            <Row label="필수 항목">
+              {COLLECTED.required.join(', ')}
+              {showPension && <>, {COLLECTED.pension.join(', ')}</>}
+            </Row>
             <Row label="선택 항목">
               {COLLECTED.optional.join(', ')}
               <span className="block text-ink-500 mt-0.5">
