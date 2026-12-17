@@ -226,7 +226,7 @@ export default function LeadForm({
             아래를 눌러 내 조건으로 바꿔 보세요.
           </StepTitle>
 
-          <div className="bg-surface-tint border border-primary/15 rounded-2xl px-4 py-1 md:px-5">
+          <div className="bg-surface-tint border border-primary/15 rounded-2xl px-3.5 py-1 md:px-4">
             <Row id="field-gender" label="성별" error={errors.gender}>
               <div className="grid grid-cols-2 gap-2 max-w-[220px]">
                 {GENDERS.map((g) => (
@@ -247,7 +247,7 @@ export default function LeadForm({
             </Row>
 
             <Row label="매달 내실 금액">
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-1.5">
                 {PREMIUMS.map((v) => (
                   <Pill key={v} on={premium === v} onClick={() => setPremium(v)}>
                     {v}
@@ -257,7 +257,7 @@ export default function LeadForm({
             </Row>
 
             <Row label="몇 년 동안">
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-1.5">
                 {PAY_YEARS.map((v) => (
                   <Pill key={v} on={payYears === v} onClick={() => setPayYears(v)}>
                     {v}
@@ -295,7 +295,7 @@ export default function LeadForm({
             종신은 매달 받는 상품이 아니라, 남기실 금액을 정하는 상품입니다.
           </StepTitle>
 
-          <div className="bg-surface-tint border border-primary/15 rounded-2xl px-4 py-1 md:px-5">
+          <div className="bg-surface-tint border border-primary/15 rounded-2xl px-3.5 py-1 md:px-4">
             <Row id="field-gender" label="성별" error={errors.gender}>
               <div className="grid grid-cols-2 gap-2 max-w-[220px]">
                 {GENDERS.map((g) => (
@@ -417,7 +417,7 @@ export default function LeadForm({
       </div>
 
       <Field id="field-contact" label="어떻게 연락드릴까요?" required error={errors.contact}>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-1.5">
           {(['문자', '카카오톡', '전화'] as const).map((c) => (
             <Choice
               key={c}
@@ -552,7 +552,7 @@ function Choice({
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`h-[50px] px-4 rounded-xl border text-[15px] tracking-[-0.01em] transition-all ${
+      className={`h-[50px] px-2 rounded-xl border text-[14.5px] leading-none whitespace-nowrap tracking-[-0.015em] transition-all ${
         on
           ? 'bg-primary border-primary text-white font-semibold shadow-[0_6px_16px_-6px_rgba(194,65,12,0.8)]'
           : 'bg-surface border-border text-ink-700 font-medium hover:border-primary/45 hover:bg-white'
@@ -644,12 +644,12 @@ function Row({
   return (
     <div
       id={id}
-      className={`py-4 ${last ? '' : 'border-b border-primary/12'} md:flex md:items-start md:gap-5`}
+      className={`py-3.5 ${last ? '' : 'border-b border-primary/12'}`}
     >
-      <p className="text-[13.5px] font-semibold text-ink-700 tracking-[-0.01em] mb-2 md:mb-0 md:pt-2.5 md:w-[104px] md:flex-shrink-0">
+      <p className="text-[12.5px] font-semibold text-ink-500 tracking-[-0.01em] mb-2">
         {label}
       </p>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0">
         {children}
         {error && (
           <p role="alert" className="text-[12.5px] text-red-600 mt-2 tracking-[-0.01em]">
@@ -676,7 +676,7 @@ function Pill({
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`w-full h-[42px] px-2 rounded-[10px] border text-[14px] tracking-[-0.01em] transition-all ${
+      className={`w-full h-[42px] px-1.5 rounded-[10px] border text-[13.5px] leading-none whitespace-nowrap tracking-[-0.02em] transition-all ${
         on
           ? 'bg-primary border-primary text-white font-bold shadow-[0_5px_14px_-6px_rgba(194,65,12,0.85)]'
           : 'bg-white border-border text-ink-700 font-medium hover:border-primary/45'
@@ -705,20 +705,20 @@ function Stepper({
     if (n >= 0 && n < options.length) onChange(options[n])
   }
   return (
-    <div className="flex items-center gap-2">
-      <StepBtn label="한 살 낮추기" disabled={i <= 0} onClick={() => go(-1)}>
-        −
-      </StepBtn>
-      <output className="flex-1 max-w-[132px] h-[42px] rounded-[10px] bg-primary text-white font-bold text-[17px] tracking-[-0.02em] flex items-center justify-center shadow-[0_5px_14px_-6px_rgba(194,65,12,0.85)]">
-        {value}
-      </output>
-      <StepBtn label="한 살 올리기" disabled={i >= options.length - 1} onClick={() => go(1)}>
-        +
-      </StepBtn>
+    <div>
+      <div className="flex items-center gap-2 max-w-[260px]">
+        <StepBtn label="한 살 낮추기" disabled={i <= 0} onClick={() => go(-1)}>
+          −
+        </StepBtn>
+        <output className="flex-1 h-[42px] rounded-[10px] bg-primary text-white font-bold text-[16px] leading-none whitespace-nowrap tracking-[-0.02em] flex items-center justify-center shadow-[0_5px_14px_-6px_rgba(194,65,12,0.85)]">
+          {value}
+        </output>
+        <StepBtn label="한 살 올리기" disabled={i >= options.length - 1} onClick={() => go(1)}>
+          +
+        </StepBtn>
+      </div>
       {hint && (
-        <span className="text-[12px] text-ink-500 tracking-[-0.01em] ml-1 hidden sm:inline">
-          {hint}
-        </span>
+        <p className="text-[12px] text-ink-500 tracking-[-0.01em] mt-2">{hint} 중에서 고를 수 있습니다</p>
       )}
     </div>
   )
